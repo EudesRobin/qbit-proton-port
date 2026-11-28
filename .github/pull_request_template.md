@@ -8,7 +8,7 @@
 
 ## Verification
 
-<!-- Tick only a point actually verified; an empty box means not done or not applicable, and "Details" says which. -->
+<!-- Remove a box whose point doesn't apply to this change; the harness box always applies. Tick a kept box only once its point was actually verified: an empty box means applicable but not done, and "Details" says why. -->
 
 - [ ] `.\harness\Invoke-Harness.ps1` exits 0
 - [ ] `.\Sync-QbitProtonPort.ps1 -SyncOnly` run against the real Proton VPN and qBittorrent, and without `-SyncOnly` if the launch path changed

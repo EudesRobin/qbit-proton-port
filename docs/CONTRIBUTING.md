@@ -43,7 +43,7 @@ The [commit-msg hook](../.githooks/commit-msg) checks all of this except the lan
 - Two branches are protected, and neither accepts a direct push. `develop` is the default branch and the integration branch: every working pull request targets it, Dependabot's and urgent fixes included. `main` is the publication branch: it only moves through the **publication pull request** from `develop` to `main`, merged with a merge commit when a version is released (see [Release steps](#release-steps)); `develop` is kept.
 - The `validate` check is required on both branches, and the `source` check also on `main`, which thus refuses a pull request from any branch other than `develop` of this repository. A pull request to `develop` is merged on a branch up to date with `develop`: a branch behind it is updated first (*Update branch* on the pull request), which runs CI again on the result. `main` doesn't require this: its merge commit never goes back to `develop`, so requiring it would block the next publication pull request.
 - Dependabot's pull requests are merged with a merge commit, like the others: its commits keep their own messages and release notes, which the commit checks skip.
-- The description follows the [pull request template](../.github/pull_request_template.md): every section is kept, and a box is ticked only when its point was actually verified. Issues are opened through the forms of [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/config.yml), whose warning about secrets matches the [security rules](../AGENTS.md#security-rules--non-negotiable).
+- The description follows the [pull request template](../.github/pull_request_template.md): every section is kept. In *Verification*, a box whose point doesn't apply to the change is removed, such as the real run for a change that doesn't touch the script; the harness box applies to every change and always stays. A kept box is ticked only when its point was actually verified, and an empty one is explained under *Details*. Issues are opened through the forms of [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/config.yml), whose warning about secrets matches the [security rules](../AGENTS.md#security-rules--non-negotiable).
 
 No hook checks a pull request description, and a squash message written on GitHub is only checked by CI on the next publication pull request: apply the commit rules by hand.
 
@@ -76,6 +76,7 @@ Some rules are written in several places on purpose, each copy for its own reade
 | Commit rules: prefixes, 50 words, no final period, no AI attribution | [Commits](#commits), the header of [`Test-CommitMessage.ps1`](../harness/Test-CommitMessage.ps1), [`commit-msg`](../.githooks/commit-msg) |
 | Changelog subsections and their order | [Changelog](#changelog), the introduction of [CHANGELOG.md](../CHANGELOG.md), rule 11 of [`Test-Consistency.ps1`](../harness/Test-Consistency.ps1) |
 | Read the 💥 Upgrade section before a major version | [README](../README.md#updating), the introduction of [CHANGELOG.md](../CHANGELOG.md) |
+| Verification boxes: remove those that don't apply, tick only what was verified | [Pull requests](#pull-requests), the comment of the *Verification* section of the [pull request template](../.github/pull_request_template.md) |
 
 ## Releases
 

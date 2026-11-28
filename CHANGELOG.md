@@ -6,7 +6,7 @@ The changes of each release, sorted by category: 💥 upgrade steps, 🚀 new fe
 
 ### 📝 Documentation
 
-- Issue forms for bugs and feature requests, and a pull request template with the Definition of Done as a checklist.
+- Issue forms for bugs and feature requests, and a pull request template with the Definition of Done as a checklist, from which the points that don't apply to the change are removed.
 - Setup and updating take the latest release from `main`, or its ZIP, rather than the unreleased `develop`.
 
 ### 🧹 Maintenance

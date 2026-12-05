@@ -1,6 +1,6 @@
 name: Feature request
 description: Propose a new parameter, setting or behaviour of the script.
-labels: ["enhancement"]
+labels: [ "enhancement" ]
 body:
   - type: textarea
     id: need

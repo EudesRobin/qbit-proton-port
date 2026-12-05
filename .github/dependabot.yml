@@ -12,7 +12,7 @@ updates:
       prefix: build
     groups:
       actions:
-        patterns: ['*']
+        patterns: [ '*' ]
   # The Python tools of the harness (harness/requirements.txt), with the same delay.
   - package-ecosystem: pip
     directory: /harness

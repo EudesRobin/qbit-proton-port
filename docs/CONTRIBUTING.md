@@ -20,8 +20,8 @@ Install-PSResource PSScriptAnalyzer -Version 1.25.0 -Scope CurrentUser -TrustRep
 ```
 
 `-SkipPublisherCheck` is needed because Windows ships an old Pester 3 signed by another publisher. Any Pester 6.x and
-any PSScriptAnalyzer version work locally (`Update-Module Pester` keeps Pester current); CI pins both versions in
-the [CI workflow](../.github/workflows/validate.yml), updated by hand since Dependabot doesn't follow PowerShell Gallery
+any PSScriptAnalyzer version work locally (`Update-Module Pester` keeps Pester current); CI pins both versions in the
+[CI workflow](../.github/workflows/validate.yml), updated by hand since Dependabot doesn't follow PowerShell Gallery
 modules.
 
 ## PowerShell code
@@ -67,8 +67,8 @@ To check a branch before pushing it:
   *Verification*, a box whose point doesn't apply to the change is removed, such as the real run for a change that
   doesn't touch the script; the harness box applies to every change and always stays. A kept box is ticked only when its
   point was actually verified, and an empty one is explained under *Details*. Issues are opened through the forms of
-  [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/config.yml), whose warning about secrets matches
-  the [security rules](../AGENTS.md#security-rules--non-negotiable).
+  [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/config.yml), whose warning about secrets matches the
+  [security rules](../AGENTS.md#security-rules--non-negotiable).
 
 No hook checks a pull request description, and a squash message written on GitHub is only checked by CI on the next
 publication pull request: apply the commit rules by hand.
@@ -79,8 +79,8 @@ Actions are pinned to a commit SHA, with the version in a comment (`uses: owner/
 moved to other code. The repository's Actions settings enforce it (*Require actions to be pinned to a full-length commit
 SHA*). [Dependabot](../.github/dependabot.yml) updates the SHA and the comment together.
 
-The protection of `develop` and `main` requires the `validate` job of
-the [CI workflow](../.github/workflows/validate.yml). Every check of the code runs in that job, through
+The protection of `develop` and `main` requires the `validate` job of the
+[CI workflow](../.github/workflows/validate.yml). Every check of the code runs in that job, through
 `Invoke-Harness.ps1`, so a new check is required as soon as it is added to the harness. The protection of `main` also
 requires the `source` job, which runs on a pull request to `main` only and checks that it comes from `develop` of this
 repository. Don't rename either job. Any other separate job is not required by the protection: add one only behind an
@@ -168,9 +168,9 @@ section of a major version. The presence of an entry and its wording are checked
    `<version>`).
 2. **Merge it.**
 3. **Publication pull request** from `develop` to `main`, with the same title and the version's changelog section as
-   description, each wrapped line joined to the previous one: GitHub shows every newline of a description. Merge it
-   with a merge commit, keep `develop`, then check that the latest run of the `CI` workflow on `main` passed, in the
-   Actions tab of the GitHub repository.
+   description, each wrapped line joined to the previous one: GitHub shows every newline of a description. Merge it with
+   a merge commit, keep `develop`, then check that the latest run of the `CI` workflow on `main` passed, in the Actions
+   tab of the GitHub repository.
 4. **Tag on `main`**, never on `develop` or on a working branch: the tag points to the state of `main` that users
    download.
 

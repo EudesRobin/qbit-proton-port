@@ -1,11 +1,11 @@
 # Changelog
 
 The changes of each release, sorted by category: 💥 upgrade steps, 🚀 new features, 🔄 changes, ⏳ deprecations, 🔥 removals,
-🐛 fixes, 🔒 security, 📝 documentation, 🧹 maintenance. The format
-follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers
-follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), as described
-in [Contributing: releases](docs/CONTRIBUTING.md#releases). Before updating to a new major version, read its **💥
-Upgrade** section: an existing setup needs you to act.
+🐛 fixes, 🔒 security, 📝 documentation, 🧹 maintenance. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html), as described in
+[Contributing: releases](docs/CONTRIBUTING.md#releases). Before updating to a new major version, read its **💥 Upgrade**
+section: an existing setup needs you to act.
 
 ## [Unreleased]
 
@@ -19,8 +19,8 @@ Upgrade** section: an existing setup needs you to act.
 
 - Development on `develop`, the default branch; `main` only moves when a version is released, through the publication
   pull request from `develop`. The `source` CI check refuses a pull request to `main` from any other branch.
-- Markdown and YAML files reformatted, with Markdown wrapped at 120 characters; the Release workflow joins the wrapped
-  lines of the changelog section, so that release notes keep one line per entry.
+- Markdown and YAML files reformatted, with Markdown and code comments wrapped at 120 characters, each line filled; the
+  Release workflow joins the wrapped lines of the changelog section, so that release notes keep one line per entry.
 
 ## [1.1.0] - 2026-10-15
 

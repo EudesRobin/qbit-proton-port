@@ -1,5 +1,5 @@
-# Publishes the GitHub Release of a version tag (docs/CONTRIBUTING.md, Releases), with the version's
-# section of CHANGELOG.md as its notes. Runs when a tag X.Y.Z is pushed, or on demand for an existing tag.
+# Publishes the GitHub Release of a version tag (docs/CONTRIBUTING.md, Releases), with the version's section of
+# CHANGELOG.md as its notes. Runs when a tag X.Y.Z is pushed, or on demand for an existing tag.
 name: Release
 
 on:
@@ -40,8 +40,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: if ($env:GITHUB_REF -ne 'refs/heads/main') { throw "Run on demand from main only, not '$env:GITHUB_REF'." }
       # Actions are pinned to a commit SHA: a tag can be moved to other code.
-      # The ref that triggered the run: the tag when pushed, main on demand (checked above), so that a
-      # release older than CHANGELOG.md can still be published. --verify-tag below requires the tag to exist.
+      # The ref that triggered the run: the tag when pushed, main on demand (checked above), so that a release older
+      # than CHANGELOG.md can still be published. --verify-tag below requires the tag to exist.
       - name: Check out the triggering ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -66,8 +66,8 @@ jobs:
           $pattern = '(?ms)^## \[' + [regex]::Escape($env:TAG) + '\][^\n]*\n(.*?)(?=^## \[|^\[[^\]]+\]:|\z)'
           $notes = [regex]::Match($changelog, $pattern).Groups[1].Value.Trim()
           if (-not $notes) { throw "CHANGELOG.md has no section for $env:TAG, or it is empty." }
-          # CHANGELOG.md is wrapped, and release notes show every newline: join each wrapped line to the
-          # previous one, unless it is blank or starts a list item, a heading, a quote, a table row or a fence.
+          # CHANGELOG.md is wrapped, and release notes show every newline: join each wrapped line to the previous one,
+          # unless it is blank or starts a list item, a heading, a quote, a table row or a fence.
           $notes = $notes -replace '(?m)(?<=\S)[ \t]*\r?\n[ \t]*(?![-*+] |\d+[.)] |[#>|]|```|\s|$)', ' '
           Set-Content -Path (Join-Path $env:RUNNER_TEMP 'notes.md') -Value $notes -Encoding utf8NoBOM
       - name: Publish the GitHub Release

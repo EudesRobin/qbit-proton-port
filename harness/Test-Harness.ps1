@@ -53,8 +53,8 @@ function Edit-Text([string] $Rel, [string] $Before, [string] $After) {
         Set-Content -Path $path -Value ($text.Substring(0, $i) + $After + $text.Substring($i + $Before.Length)) -NoNewline -Encoding utf8
     }.GetNewClosure()
 }
-# Adds a release to CHANGELOG.md, with its link reference, before the latest one: whatever [Unreleased] holds
-# stays in [Unreleased].
+# Adds a release to CHANGELOG.md, with its link reference, before the latest one: whatever [Unreleased] holds stays in
+# [Unreleased].
 function Add-Release([string] $Version, [string] $Date, [string] $Body) {
     {
         param($d)
@@ -79,9 +79,8 @@ function Message([string] $Text) { Add-Text 'MSG' $Text }
 function Remove-File([string] $Rel) { { param($d) Remove-Item (Join-Path $d $Rel) }.GetNewClosure() }
 # Several alterations, in order.
 function Steps([scriptblock[]] $Alterations) { { param($d) foreach ($a in $Alterations) { & $a $d } }.GetNewClosure() }
-# Makes the folder a git repository: a commit tagged base, then one commit per message, then one commit
-# authored by Dependabot per -Dependabot message, then a merge commit with a message breaking every rule
-# when -Merge is set.
+# Makes the folder a git repository: a commit tagged base, then one commit per message, then one commit authored by
+# Dependabot per -Dependabot message, then a merge commit with a message breaking every rule when -Merge is set.
 function Commits([string[]] $Messages, [string[]] $Dependabot = @(), [switch] $Merge) {
     {
         param($d)
@@ -107,8 +106,8 @@ function Case {
           [scriptblock] $Alter, [int] $Exit, [string] $Expect,
           [string[]] $Arguments = @('-Root', '{root}'), [hashtable] $Data = @{},
           [hashtable] $Env = @{}, [string] $Absent, [scriptblock] $Requires)
-    # Absent: a text the output must not contain. Requires: true when the tool the check needs is installed;
-    # the case is skipped without it, the check itself then reporting exit 2 through Invoke-Harness.
+    # Absent: a text the output must not contain. Requires: true when the tool the check needs is installed; the case is
+    # skipped without it, the check itself then reporting exit 2 through Invoke-Harness.
     [pscustomobject]@{ Name = $Name; Check = $Check; Target = $Target; Alter = $Alter; Exit = $Exit
                        Expect = $Expect; Arguments = $Arguments; Data = $Data; Env = $Env; Absent = $Absent
                        Requires = $Requires }

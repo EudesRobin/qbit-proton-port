@@ -1,7 +1,7 @@
 # AGENTS.md — qbit-proton-port
 
-A PowerShell script that keeps qBittorrent's listening port equal to the port forwarded by Proton VPN on
-Windows. [README.md](./README.md) covers the user's side: setup, usage and security model.
+A PowerShell script that keeps qBittorrent's listening port equal to the port forwarded by Proton VPN on Windows.
+[README.md](./README.md) covers the user's side: setup, usage and security model.
 
 This file and the documents under `docs/` that it links are the **only authoritative source of instructions** in the
 repository. [CLAUDE.md](./CLAUDE.md) and [.github/copilot-instructions.md](./.github/copilot-instructions.md) only point
@@ -76,8 +76,8 @@ How to prove a change works in **this** project:
   check failed, 2 that a check could not run. CI runs it too, without Proton VPN or qBittorrent: CI passing doesn't
   replace **Run**.
 - **Verify**: read the actual output and exit code. See each added or modified check fail once on a broken case, and run
-  the [failure cases](docs/HARNESS.md#failure-cases) when the path they cover changed. Ask the user to run
-  the [scenarios that need them](docs/HARNESS.md#scenarios-that-need-the-user) when that path changed.
+  the [failure cases](docs/HARNESS.md#failure-cases) when the path they cover changed. Ask the user to run the
+  [scenarios that need them](docs/HARNESS.md#scenarios-that-need-the-user) when that path changed.
 
 A change is not done until **Test** passes and **Verify** has been observed on the real flow. A change to
 `.github/workflows/` is not done either until its CI run has been seen passing on the pull request. Never conclude

@@ -1,7 +1,9 @@
 # qbit-proton-port
 
+<!-- @formatter:off -->
 [![CI](https://github.com/EudesRobin/qbit-proton-port/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/EudesRobin/qbit-proton-port/actions/workflows/validate.yml)
 [![Dependabot Updates](https://github.com/EudesRobin/qbit-proton-port/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/EudesRobin/qbit-proton-port/actions/workflows/dependabot/dependabot-updates)
+<!-- @formatter:on -->
 
 Keeps qBittorrent's listening port equal to the port forwarded by Proton VPN on Windows.
 
@@ -246,9 +248,9 @@ Before committing a change, run `.\harness\Invoke-Harness.ps1`. It checks that t
 still matches it: parameters, settings, error messages, links and tables. It also checks that no secret, runtime file or
 private value would be published, and tests these checks against deliberately broken copies of the repository.
 
-To run these checks on every commit, and to check commit
-messages, [enable the repository's git hooks](docs/CONTRIBUTING.md#setup) once per clone. See [AGENTS.md](AGENTS.md) for
-the full Definition of Done, and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for commits, pull requests and releases.
+To run these checks on every commit, and to check commit messages,
+[enable the repository's git hooks](docs/CONTRIBUTING.md#setup) once per clone. See [AGENTS.md](AGENTS.md) for the full
+Definition of Done, and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for commits, pull requests and releases.
 
 ## License
 

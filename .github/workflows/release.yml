@@ -1,4 +1,4 @@
-# Publishes the GitHub Release of a version tag (docs/CONTRIBUTING.md, Releases), with the version's section of
+# Publishes the GitHub Release of a version tag (docs/CONTRIBUTING.md#release-steps), with the version's section of
 # CHANGELOG.md as its notes. Runs when a tag X.Y.Z is pushed, or on demand for an existing tag.
 name: Release
 

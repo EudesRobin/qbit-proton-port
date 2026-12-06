@@ -1,7 +1,7 @@
 #Requires -Version 7.3
 <#
 .SYNOPSIS
-    Checks commit messages against the commit rules of docs/CONTRIBUTING.md. Exit 0 = passed, 1 = failed, 2 = could not run.
+    Checks commit messages against the commit rules of docs/CONTRIBUTING.md#commits. Exit 0 = passed, 1 = failed, 2 = could not run.
 
 .DESCRIPTION
     Rules:

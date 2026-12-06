@@ -21,7 +21,7 @@ Set-StrictMode -Version Latest
 $pester = Get-Module -ListAvailable Pester | Where-Object { $_.Version.Major -eq 6 } |
     Sort-Object Version -Descending | Select-Object -First 1
 if (-not $pester) {
-    Write-Host 'Pester 6 not found: install it with "Install-Module Pester -RequiredVersion 6.1.0 -Force -SkipPublisherCheck" (see docs/CONTRIBUTING.md, Setup).' -ForegroundColor Yellow
+    Write-Host 'Pester 6 not found: install it with "Install-Module Pester -RequiredVersion 6.1.0 -Force -SkipPublisherCheck" (see docs/CONTRIBUTING.md#tools).' -ForegroundColor Yellow
     exit 2
 }
 Import-Module $pester.Path

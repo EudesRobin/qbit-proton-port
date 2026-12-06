@@ -129,6 +129,7 @@ $Ip = '192.168.' + '1.20'
 $UserPath = 'C:\Us' + 'ers\alice\Downloads'
 $PemKey = '-----BEGIN RSA ' + 'PRIVATE KEY-----'
 $Fence = '```'
+$Sect = [string][char]0xA7
 
 $Cases = @(
     # --- Test-Consistency.ps1
@@ -149,6 +150,17 @@ $Cases = @(
     Case 'consistency: dead anchor, other file' $C copy (Add-Text 'README.md' "`n[x](AGENTS.md#nowhere)") 1 '[anchors]'
     Case 'consistency: table without rows' $C copy (Add-Text 'AGENTS.md' "`n| A | B |`n|---|---|`nText") 1 '[tables]'
     Case 'consistency: text after a closing fence' $C copy (Add-Text 'README.md' "`n$($Fence)text`nx`n$Fence See the rest.") 1 '[fences]'
+    Case 'consistency: section sign in Markdown' $C copy (Add-Text 'README.md' "`nAs in $($Sect)2.") 1 '[section-sign] README.md'
+    Case 'consistency: section sign in a script' $C copy (Add-Text 'harness/Test-Lint.ps1' "`n# As in $($Sect)2.") 1 '[section-sign] harness/Test-Lint.ps1'
+    Case 'consistency: line over 120 characters' $C copy (Add-Text 'docs/HARNESS.md' "`n$('word ' * 30)") 1 '[width] docs/HARNESS.md'
+    Case 'consistency: line starting with punctuation' $C copy (Add-Text 'README.md' "`nText`n: more") 1 "starts with ':'"
+    Case 'consistency: exempt long lines, section sign in code' $C copy (Add-Text 'README.md' "`n<!-- @formatter:off -->`n$('x' * 130)`n<!-- @formatter:on -->`n`n| A |`n|---|`n| $('y' * 130) |`n`n``$Sect``") 0 'PASSED'
+    Case 'consistency: long document without contents' $C copy (Edit-Text 'docs/CONTRIBUTING.md' '## Contents' '## Summary') 1 'no ## Contents section'
+    Case 'consistency: contents missing a section' $C copy (Add-Text 'docs/CONTRIBUTING.md' "`n## New section`n") 1 "doesn't link to #new-section"
+    Case 'consistency: section named instead of its anchor' $C copy (Add-Text 'harness/Test-Lint.ps1' "`n# (see docs/CONTRIBUTING.md, Tools)") 1 "[refs] harness/Test-Lint.ps1: '(see docs/CONTRIBUTING.md, Tools)'"
+    Case 'consistency: dead anchor in a hook' $C copy (Add-Text '.githooks/pre-commit' "`n# docs/HARNESS.md#nowhere") 1 'anchor matches no heading of HARNESS.md'
+    Case 'consistency: dead file in a workflow' $C copy (Add-Text '.github/dependabot.yml' "`n# docs/ABSENT.md#setup") 1 'no file docs/ABSENT.md'
+    Case 'consistency: valid references in a script' $C copy (Add-Text 'harness/Test-Lint.ps1' "`n# docs/CONTRIBUTING.md#tools https://example.com/x/README.md#nowhere") 0 'PASSED'
     Case 'consistency: annotation in CI' $C copy (Add-Text 'docs/HARNESS.md' "`n[x](./absent.md)") 1 '::error file=docs/HARNESS.md,line=' -Env @{ GITHUB_ACTIONS = 'true' }
     Case 'consistency: no annotation outside CI' $C copy (Add-Text 'docs/HARNESS.md' "`n[x](./absent.md)") 1 '[links]' -Absent '::error'
     Case 'consistency: changelog missing' $C copy (Remove-File 'CHANGELOG.md') 1 '[changelog] CHANGELOG.md is missing'

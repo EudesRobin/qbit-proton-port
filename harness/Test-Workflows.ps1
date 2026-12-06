@@ -21,7 +21,7 @@ Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'GitHubActions.ps1')
 
 if (-not (Get-Command zizmor -ErrorAction SilentlyContinue)) {
-    Write-Host 'zizmor not found: install it with "python -m pip install -r harness/requirements.txt" (see docs/CONTRIBUTING.md, Setup).' -ForegroundColor Yellow
+    Write-Host 'zizmor not found: install it with "python -m pip install -r harness/requirements.txt" (see docs/CONTRIBUTING.md#tools).' -ForegroundColor Yellow
     exit 2
 }
 

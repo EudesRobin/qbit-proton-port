@@ -2,7 +2,21 @@
 
 Routed from [AGENTS.md](../AGENTS.md#where-to-look). Its security rules and verification loop apply to every change.
 
+## Contents
+
+| Action                                                   | Section to read                     |
+|----------------------------------------------------------|-------------------------------------|
+| Enable the git hooks, install the tools of the checks    | [Setup](#setup)                     |
+| Exclude or suppress a PSScriptAnalyzer finding           | [PowerShell code](#powershell-code) |
+| Write a commit message                                   | [Commits](#commits)                 |
+| Open, describe or merge a pull request                   | [Pull requests](#pull-requests)     |
+| Change a workflow or the Dependabot configuration        | [GitHub Actions](#github-actions)   |
+| Write or edit documentation                              | [Documentation](#documentation)     |
+| Number a version, write the changelog, publish a release | [Releases](#releases)               |
+
 ## Setup
+
+### Git hooks
 
 The git hooks apply only once enabled in the clone. Before the first commit, check that `git config core.hooksPath`
 returns `.githooks`, and otherwise enable them:
@@ -10,6 +24,8 @@ returns `.githooks`, and otherwise enable them:
 ```powershell
 git config core.hooksPath .githooks
 ```
+
+### Tools
 
 Some checks need tools that don't ship with Windows. Install them once, at the versions CI uses:
 
@@ -52,6 +68,8 @@ To check a branch before pushing it:
 
 ## Pull requests
 
+### Branches and merges
+
 - Two branches are protected, and neither accepts a direct push. `develop` is the default branch and the integration
   branch: every working pull request targets it, Dependabot's and urgent fixes included. `main` is the publication
   branch: it only moves through the **publication pull request** from `develop` to `main`, merged with a merge commit
@@ -63,21 +81,29 @@ To check a branch before pushing it:
   the next publication pull request.
 - Dependabot's pull requests are merged with a merge commit, like the others: its commits keep their own messages and
   release notes, which the commit checks skip.
-- The description follows the [pull request template](../.github/pull_request_template.md): every section is kept. In
-  *Verification*, a box whose point doesn't apply to the change is removed, such as the real run for a change that
-  doesn't touch the script; the harness box applies to every change and always stays. A kept box is ticked only when its
-  point was actually verified, and an empty one is explained under *Details*. Issues are opened through the forms of
-  [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/config.yml), whose warning about secrets matches the
-  [security rules](../AGENTS.md#security-rules--non-negotiable).
+
+### Description
+
+The description follows the [pull request template](../.github/pull_request_template.md): every section is kept. In
+*Verification*, a box whose point doesn't apply to the change is removed, such as the real run for a change that doesn't
+touch the script; the harness box applies to every change and always stays. A kept box is ticked only when its point was
+actually verified, and an empty one is explained under *Details*. The *Validated trials* list completes the boxes: it
+lists the cases tried for real and approved by the user, and is removed when there is none. Issues are opened through
+the forms of [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/config.yml), whose warning about secrets matches the
+[security rules](../AGENTS.md#security-rules--non-negotiable).
 
 No hook checks a pull request description, and a squash message written on GitHub is only checked by CI on the next
 publication pull request: apply the commit rules by hand.
 
 ## GitHub Actions
 
+### Pinned actions
+
 Actions are pinned to a commit SHA, with the version in a comment (`uses: owner/action@<sha>  # vX.Y.Z`): a tag can be
 moved to other code. The repository's Actions settings enforce it (*Require actions to be pinned to a full-length commit
 SHA*). [Dependabot](../.github/dependabot.yml) updates the SHA and the comment together.
+
+### Required jobs
 
 The protection of `develop` and `main` requires the `validate` job of the
 [CI workflow](../.github/workflows/validate.yml). Every check of the code runs in that job, through
@@ -88,6 +114,8 @@ aggregating job named `validate`, which `needs` it and fails unless every job it
 
 CI runs on every pull request, on every push to `main` and on demand. A push to `develop` doesn't run it: a pull request
 to `develop` is up to date before its merge, and its run already checked the merged code.
+
+### Workflow scripts
 
 A value from the event (branch name, title, SHA) reaches a `run:` script through `env:`, never as `${{ }}` inside the
 script: expanded there, it would be code.
@@ -104,21 +132,64 @@ Documentation is in English. It describes the result, not the process.
 The README is the user's documentation; [AGENTS.md](../AGENTS.md) and this folder hold the instructions for agents and
 contributors. When to update them is part of the [verification loop](../AGENTS.md#loop-after-every-edit).
 
-A new file under `docs/` gets a row in [Where to look](../AGENTS.md#where-to-look), phrased by the task it serves
-("About to…"), and starts with the line `Routed from [AGENTS.md](../AGENTS.md#where-to-look).`, followed by what it
-covers.
+### New documents
+
+A new file under `docs/` gets a row in [Where to look](../AGENTS.md#where-to-look), and starts with the line
+`Routed from [AGENTS.md](../AGENTS.md#where-to-look).`, followed by what it covers.
+
+### Section references
+
+An agent that follows a link without anchor reads the whole file; with the anchor, it reads only the section. These
+rules apply to every file of the repository except `CHANGELOG.md`.
+
+- A reference to a section is a link to its anchor: `[Commits](#commits)` in the same file,
+  `[Harness: failure cases](HARNESS.md#failure-cases)` in another. The section sign (`§`) appears only in code.
+- A link aimed at one section carries its anchor. A link without anchor means the whole file; a link to `#contents`
+  makes the reader start from the contents and read only the section it needs.
+- In a script, a workflow, a git hook or `harness/requirements.txt`, a comment or message refers to a section as
+  `<file>.md#<anchor>`, the path from the repository root, which an agent passes to its read tool as is: never
+  `(docs/CONTRIBUTING.md, Setup)`.
+- A section that references need to target is short: one over 50 lines without subsection is split into subsections by
+  topic, so that a link points to 20 to 40 lines.
+
+### Contents and routing tables
+
+A file under `docs/` over 100 lines opens, after its introduction, on a `## Contents` section that links to each of its
+other level-2 sections. AGENTS.md, README.md and CHANGELOG.md have none: AGENTS.md is read whole, and the README is the
+user's.
+
+The routing table of [AGENTS.md](../AGENTS.md#where-to-look) and the contents tables follow one model: two columns,
+"Action" and "Section to read"; the action in the infinitive ("Publish a release"), the section as a link to its anchor.
+
+### Line width
+
+Paragraphs and list items of a Markdown file wrap at 120 characters, the IDE's right margin, each line filled as far as
+it goes; a changed paragraph is rewrapped whole, so that no line stays cut short. A link, its target included, and
+inline code are never split: the break goes before them. No line starts with `:`, `;`, `?` or `!`. A paragraph that a
+link or inline code pushes past 120 characters is enclosed in `<!-- @formatter:off -->` and `<!-- @formatter:on -->`.
+Tables and code blocks are exempt. Full-line comments of scripts and workflows wrap at 120 characters too, a sentence
+cut only where it no longer fits.
+
+### Checked rules
+
+`Test-Consistency.ps1` checks the section sign outside code, the width and the first character of Markdown lines, the
+contents of a long file under `docs/`, and the form and anchors of section references in scripts, workflows and hooks.
+Filling each line, the length of sections and the wording of the tables are checked by reading.
+
+### Duplicated rules
 
 Some rules are written in several places on purpose, each copy for its own reader. A change to one of them updates all
 its copies in the same commit:
 
-| Rule                                                                           | Copies                                                                                                                                             |
-|--------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| Read AGENTS.md before any action                                               | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [copilot-instructions.md](../.github/copilot-instructions.md)                                |
-| Enable the git hooks (`git config core.hooksPath .githooks`)                   | [Setup](#setup), [`pre-commit`](../.githooks/pre-commit), [`commit-msg`](../.githooks/commit-msg)                                                  |
-| Commit rules: prefixes, 50 words, no final period, no AI attribution           | [Commits](#commits), the header of [`Test-CommitMessage.ps1`](../harness/Test-CommitMessage.ps1), [`commit-msg`](../.githooks/commit-msg)          |
-| Changelog subsections and their order                                          | [Changelog](#changelog), the introduction of [CHANGELOG.md](../CHANGELOG.md), rule 11 of [`Test-Consistency.ps1`](../harness/Test-Consistency.ps1) |
-| Read the 💥 Upgrade section before a major version                             | [README](../README.md#updating), the introduction of [CHANGELOG.md](../CHANGELOG.md)                                                               |
-| Verification boxes: remove those that don't apply, tick only what was verified | [Pull requests](#pull-requests), the comment of the *Verification* section of the [pull request template](../.github/pull_request_template.md)     |
+| Rule                                                                                            | Copies                                                                                                                                                                                                         |
+|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Read AGENTS.md before any action                                                                | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [copilot-instructions.md](../.github/copilot-instructions.md)                                                                                            |
+| Enable the git hooks (`git config core.hooksPath .githooks`)                                    | [Git hooks](#git-hooks), [`pre-commit`](../.githooks/pre-commit), [`commit-msg`](../.githooks/commit-msg)                                                                                                      |
+| Commit rules: prefixes, 50 words, no final period, no AI attribution                            | [Commits](#commits), the header of [`Test-CommitMessage.ps1`](../harness/Test-CommitMessage.ps1), [`commit-msg`](../.githooks/commit-msg)                                                                      |
+| Changelog subsections and their order                                                           | [Changelog](#changelog), the introduction of [CHANGELOG.md](../CHANGELOG.md), rule 11 of [`Test-Consistency.ps1`](../harness/Test-Consistency.ps1)                                                             |
+| Read the 💥 Upgrade section before a major version                                              | [README](../README.md#updating), the introduction of [CHANGELOG.md](../CHANGELOG.md)                                                                                                                           |
+| Verification boxes and validated trials: remove what doesn't apply, tick only what was verified | [Description](#description), the comments of the [pull request template](../.github/pull_request_template.md)                                                                                                  |
+| Section sign, line width, contents and references in scripts                                    | [Section references](#section-references), [Line width](#line-width), [Contents and routing tables](#contents-and-routing-tables), rules 12 to 15 of [`Test-Consistency.ps1`](../harness/Test-Consistency.ps1) |
 
 ## Releases
 

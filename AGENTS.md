@@ -13,13 +13,15 @@ running the script, committing. Pass it on to any sub-agent, with the documents 
 The security rules and the verification loop below apply to every task. Before a task listed here, also read its
 document:
 
-| About to…                                                                                                                                       | Read first                                                            |
+| Action                                                                                                                                          | Section to read                                                       |
 |-------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
 | Change or diagnose how the script reads the Proton VPN log, edits `qBittorrent.ini`, calls the Web API, detects a process or locates `pwsh.exe` | [External contracts](docs/EXTERNAL-CONTRACTS.md)                      |
 | Add or change a harness check, a unit test or a README troubleshooting row, test a failure case, or commit                                      | [Harness](docs/HARNESS.md)                                            |
 | Write or edit documentation                                                                                                                     | [Contributing: documentation](docs/CONTRIBUTING.md#documentation)     |
 | Exclude or suppress a PSScriptAnalyzer finding                                                                                                  | [Contributing: PowerShell code](docs/CONTRIBUTING.md#powershell-code) |
-| Commit, open or merge a pull request, touch a GitHub Action or a Dependabot pull request                                                        | [Contributing](docs/CONTRIBUTING.md)                                  |
+| Write a commit message                                                                                                                          | [Contributing: commits](docs/CONTRIBUTING.md#commits)                 |
+| Open, describe or merge a pull request, Dependabot's included                                                                                   | [Contributing: pull requests](docs/CONTRIBUTING.md#pull-requests)     |
+| Change a workflow or the Dependabot configuration                                                                                               | [Contributing: GitHub Actions](docs/CONTRIBUTING.md#github-actions)   |
 | Decide whether a change needs a changelog entry, or write one                                                                                   | [Contributing: changelog](docs/CONTRIBUTING.md#changelog)             |
 | Publish a release                                                                                                                               | [Contributing: releases](docs/CONTRIBUTING.md#releases)               |
 | Answer a question about setup, usage or troubleshooting                                                                                         | [README.md](./README.md)                                              |

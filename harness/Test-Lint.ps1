@@ -22,7 +22,7 @@ Set-StrictMode -Version Latest
 
 $module = Get-Module -ListAvailable PSScriptAnalyzer | Sort-Object Version -Descending | Select-Object -First 1
 if (-not $module) {
-    Write-Host 'PSScriptAnalyzer not found: install it with "Install-PSResource PSScriptAnalyzer -Version 1.25.0 -Scope CurrentUser -TrustRepository" (see docs/CONTRIBUTING.md, Setup).' -ForegroundColor Yellow
+    Write-Host 'PSScriptAnalyzer not found: install it with "Install-PSResource PSScriptAnalyzer -Version 1.25.0 -Scope CurrentUser -TrustRepository" (see docs/CONTRIBUTING.md#tools).' -ForegroundColor Yellow
     exit 2
 }
 Import-Module $module.Path

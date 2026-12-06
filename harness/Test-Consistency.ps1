@@ -21,6 +21,14 @@
          🚀 Added, 🔄 Changed, ⏳ Deprecated, 🔥 Removed, 🐛 Fixed, 🔒 Security, 📝 Documentation, 🧹 Maintenance,
          each once and in that order, every section has a link reference, and a version raising MAJOR has a
          💥 Upgrade subsection.
+     12. No section sign (U+00A7) outside code, in the Markdown files and in the files of rule 15: a reference to a
+         section is a link to its anchor.
+     13. A Markdown line outside code blocks, tables and @formatter:off/on blocks is 120 characters at most, and doesn't
+         start with ':', ';', '?' or '!'.
+     14. A file under docs/ over 100 lines has a ## Contents section that links to each of its other level-2 sections.
+     15. In the PowerShell files, workflows, git hooks and harness/requirements.txt, a section is referred to as
+         <file>.md#<anchor>, path from the root: the form ([see ]<file>.md, <Section>) is refused, and the file and the
+         anchor exist. harness/Test-Harness.ps1 is skipped: its broken cases are written on purpose.
 
     Troubleshooting rows quote the static part of a message in backticks; "..." stands for a variable part.
     A message is matched when one of its static parts (10+ characters) and a quoted fragment contain each other.
@@ -184,17 +192,22 @@ function Get-ProseLines([string] $Text) {
 }
 
 # GitHub heading anchors: lower case, punctuation dropped, spaces to hyphens, -1, -2... for duplicates.
+function Get-Slug([string] $Heading) { ($Heading.ToLowerInvariant() -replace '[^\p{L}\p{Nd}\s_-]', '') -replace '\s', '-' }
+
 function Get-Anchors([string] $Path) {
     $seen = @{}
     foreach ($line in Get-ProseLines (Get-Content $Path -Raw -Encoding utf8)) {
         if ($line -notmatch '^#{1,6}\s+(.+?)\s*#*\s*$') { continue }
-        $slug = ($Matches[1].ToLowerInvariant() -replace '[^\p{L}\p{Nd}\s_-]', '') -replace '\s', '-'
+        $slug = Get-Slug $Matches[1]
         if ($seen.ContainsKey($slug)) { $seen[$slug]++; "$slug-$($seen[$slug])" } else { $seen[$slug] = 0; $slug }
     }
 }
 
 $mdFiles = Get-ChildItem $Root -Recurse -Filter *.md -File | Where-Object FullName -notmatch '\\\.git\\'
 $anchorCache = @{}
+$SectionSign = [string][char]0xA7
+$MaxWidth = 120
+$ContentsMinLines = 100
 foreach ($md in $mdFiles) {
     $rel = [IO.Path]::GetRelativePath($Root, $md.FullName) -replace '\\', '/'
     $text = Get-Content $md.FullName -Raw -Encoding utf8
@@ -208,6 +221,37 @@ foreach ($md in $mdFiles) {
         if ($line -notmatch '^\s*(```|~~~)') { continue }
         if ($inFence -and $line -match '^\s*(```|~~~)\s*\S') { Fail 'fences' "${rel}: line ${n}: text after a closing fence" $rel $n }
         $inFence = -not $inFence
+    }
+
+    # --- 12. Section sign and 13. line width ---------------------------------------------------
+    $inFence = $false; $off = $false; $n = 0
+    foreach ($line in $text -split "`r?`n") {
+        $n++
+        if ($line -match '^\s*(```|~~~)') { $inFence = -not $inFence; continue }
+        if ($inFence) { continue }
+        if (($line -replace '`[^`]*`', '').Contains($SectionSign)) {
+            Fail 'section-sign' "${rel}: line ${n}: section sign outside code: link to the section's anchor instead" $rel $n
+        }
+        if ($line -match '@formatter:off') { $off = $true; continue }
+        if ($line -match '@formatter:on') { $off = $false; continue }
+        if ($off -or $line -match '^\s*\|') { continue }
+        $width = [Globalization.StringInfo]::new($line).LengthInTextElements
+        if ($width -gt $MaxWidth) { Fail 'width' "${rel}: line ${n}: $width characters, over $MaxWidth" $rel $n }
+        if ($line -match '^\s*([:;?!])') { Fail 'width' "${rel}: line ${n}: starts with '$($Matches[1])'" $rel $n }
+    }
+
+    # --- 14. Contents of a long document ----------------------------------------------------------
+    if ($rel -like 'docs/*' -and ($text.TrimEnd() -split "`r?`n").Count -gt $ContentsMinLines) {
+        $sections = @($prose | Where-Object { $_ -match '^##\s+[^#]' } | ForEach-Object { Get-Slug ($_ -replace '^##\s+', '').Trim() })
+        $contents = [regex]::Match($text, '(?ms)^##\s+Contents\s*$(.*?)(?=^##\s|\z)')
+        if (-not $contents.Success) { Fail 'contents' "${rel}: over $ContentsMinLines lines and no ## Contents section" $rel }
+        else {
+            foreach ($slug in $sections | Where-Object { $_ -ne 'contents' }) {
+                if (-not $contents.Groups[1].Value.Contains("(#$slug)")) {
+                    Fail 'contents' "${rel}: ## Contents doesn't link to #$slug" $rel (Get-LineNumber $text $contents.Index)
+                }
+            }
+        }
     }
 
     # --- 6. Relative links and 7. anchors ------------------------------------------------------
@@ -237,9 +281,33 @@ foreach ($md in $mdFiles) {
     }
 }
 
+# --- 15. Section references and 12. section sign in scripts, workflows and hooks -----------------
+$refFiles = @(Get-ChildItem $Root -Recurse -File -Include *.ps1, *.psd1, *.yml, *.yaml) +
+            @(Get-ChildItem (Join-Path $Root '.githooks') -File -ErrorAction SilentlyContinue) +
+            @(Get-Item (Join-Path $Root 'harness/requirements.txt') -ErrorAction SilentlyContinue) |
+    Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.Name -ne 'Test-Harness.ps1' }
+foreach ($file in $refFiles) {
+    $rel = [IO.Path]::GetRelativePath($Root, $file.FullName) -replace '\\', '/'
+    $text = Get-Content $file.FullName -Raw -Encoding utf8
+    if ($text.Contains($SectionSign)) { Fail 'section-sign' "${rel}: section sign: refer to a section as <file>.md#<anchor>" $rel }
+    foreach ($m in [regex]::Matches($text, '\((?:see )?([\w./-]+\.md), [A-Z][^)]*\)')) {
+        Fail 'refs' "${rel}: '$($m.Value)': write the section as <file>.md#<anchor>" $rel (Get-LineNumber $text $m.Index)
+    }
+    foreach ($m in [regex]::Matches($text, '(?<![\w/:.-])([\w./-]+\.md)#([\w-]+)')) {
+        $line = Get-LineNumber $text $m.Index
+        $path = Join-Path $Root $m.Groups[1].Value
+        if (-not (Test-Path $path)) { Fail 'refs' "${rel}: '$($m.Value)': no file $($m.Groups[1].Value) from the root" $rel $line; continue }
+        $full = (Resolve-Path $path).Path
+        if (-not $anchorCache.ContainsKey($full)) { $anchorCache[$full] = @(Get-Anchors $full) }
+        if ($m.Groups[2].Value -notin $anchorCache[$full]) {
+            Fail 'refs' "${rel}: '$($m.Value)': anchor matches no heading of $(Split-Path $full -Leaf)" $rel $line
+        }
+    }
+}
+
 # --- 11. Changelog -----------------------------------------------------------------------------
 $ChangelogFile = 'CHANGELOG.md'
-# Keep a Changelog categories, plus Documentation and Maintenance, each with its emoji (docs/CONTRIBUTING.md).
+# Keep a Changelog categories, plus Documentation and Maintenance, each with its emoji (docs/CONTRIBUTING.md#changelog).
 $ChangelogSections = '💥 Upgrade', '🚀 Added', '🔄 Changed', '⏳ Deprecated', '🔥 Removed', '🐛 Fixed', '🔒 Security',
                      '📝 Documentation', '🧹 Maintenance'
 $changelogPath = Join-Path $Root $ChangelogFile

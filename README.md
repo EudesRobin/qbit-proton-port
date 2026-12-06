@@ -249,8 +249,8 @@ still matches it: parameters, settings, error messages, links and tables. It als
 private value would be published, and tests these checks against deliberately broken copies of the repository.
 
 To run these checks on every commit, and to check commit messages,
-[enable the repository's git hooks](docs/CONTRIBUTING.md#setup) once per clone. See [AGENTS.md](AGENTS.md) for the full
-Definition of Done, and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for commits, pull requests and releases.
+[enable the repository's git hooks](docs/CONTRIBUTING.md#git-hooks) once per clone. See [AGENTS.md](AGENTS.md) for the
+full Definition of Done, and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for commits, pull requests and releases.
 
 ## License
 

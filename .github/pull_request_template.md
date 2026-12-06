@@ -20,6 +20,10 @@ its point was actually verified: an empty box means applicable but not done, and
 - [ ] Entry added under `[Unreleased]` in `CHANGELOG.md`
 - [ ] CI seen passing on this pull request (workflow changed)
 
+Validated trials:
+
+- <!-- A case tried for real and approved by the user, with its result. Remove this list when there is none. -->
+
 Details:
 
 - <!-- Command run or real test, and the result observed. -->

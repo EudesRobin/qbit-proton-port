@@ -1,6 +1,6 @@
 # Harness — checks and failure cases
 
-Routed from [AGENTS.md](../AGENTS.md#where-to-look), which holds the
+Routed from [AGENTS.md](../AGENTS.md#sections-to-read), which holds the
 [Definition of Done and its verification loop](../AGENTS.md#definition-of-done--verification-loop).
 
 ## Scripts
@@ -8,9 +8,9 @@ Routed from [AGENTS.md](../AGENTS.md#where-to-look), which holds the
 | Path                                                                  | Role                                                                                                                                                                                        |
 |-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`harness/Invoke-Harness.ps1`](../harness/Invoke-Harness.ps1)         | Runs every offline check: the **Test** step of the Definition of Done                                                                                                                       |
-| [`harness/Test-Consistency.ps1`](../harness/Test-Consistency.ps1)     | Script, `.env.example` and Markdown files agree                                                                                                                                             |
+| [`harness/Test-Consistency.ps1`](../harness/Test-Consistency.ps1)     | Script, `.env.example` and Markdown files agree; documentation conventions: section references, line width, contents                                                                        |
 | [`harness/Test-Secrets.ps1`](../harness/Test-Secrets.ps1)             | No runtime file, key, fingerprint, user path, IP or local `.env` value in what would be published; `-Staged` for the staged diff                                                            |
-| [`harness/Test-Workflows.ps1`](../harness/Test-Workflows.ps1)         | The GitHub Actions workflows pass the zizmor audit (see [Contributing](CONTRIBUTING.md#github-actions))                                                                                     |
+| [`harness/Test-Workflows.ps1`](../harness/Test-Workflows.ps1)         | The GitHub Actions workflows pass the zizmor audit (see [Contributing](CONTRIBUTING.md#workflow-scripts))                                                                                   |
 | [`harness/Test-Lint.ps1`](../harness/Test-Lint.ps1)                   | PSScriptAnalyzer on every PowerShell file, with the exclusions of [`PSScriptAnalyzerSettings.psd1`](../PSScriptAnalyzerSettings.psd1) (see [Contributing](CONTRIBUTING.md#powershell-code)) |
 | [`harness/Test-Unit.ps1`](../harness/Test-Unit.ps1)                   | Pester tests of the script's functions, in [`tests/`](../tests/Sync-QbitProtonPort.Tests.ps1): Proton VPN log, `qBittorrent.ini`, `.env`                                                    |
 | [`harness/requirements.txt`](../harness/requirements.txt)             | Not a check: the pinned Python tools of the checks, installed by CI                                                                                                                         |
@@ -18,7 +18,7 @@ Routed from [AGENTS.md](../AGENTS.md#where-to-look), which holds the
 | [`harness/Test-Harness.ps1`](../harness/Test-Harness.ps1)             | Tests of the checks: each rule seen failing on a broken case                                                                                                                                |
 | [`harness/GitHubActions.ps1`](../harness/GitHubActions.ps1)           | Not a check: annotations, log groups and job summary on GitHub Actions, dot-sourced by the checks                                                                                           |
 
-## What the checks cover
+## Coverage of the checks
 
 Each check lists its rules in its own header, which is the reference: update the header with the rule. A new check is
 added to `Invoke-Harness.ps1`, never to its callers (pre-commit hook, CI).
@@ -42,9 +42,11 @@ No check covers the following, which is applied by hand:
 - the Definition of Done itself: that **Run** was done and its output read, that an added check was seen failing, that
   CI was seen passing on a pull request changing a workflow;
 - the README beyond its mechanical part: a statement that became wrong, a behaviour not documented;
+- the documentation conventions beyond their mechanical part: lines filled as far as they go, the length of sections,
+  the wording of the routing and contents tables (see [Contributing](CONTRIBUTING.md#checked-rules));
 - the presence of a changelog entry, and the wording of the entries;
 - the language and the author email of a commit, and the pull request description (see
-  [Contributing](CONTRIBUTING.md#commits));
+  [Contributing](CONTRIBUTING.md#description));
 - the API key itself in the staged diff (see [Before any commit](#before-any-commit)).
 
 ## In CI
@@ -55,8 +57,8 @@ and each problem found by `Test-Consistency.ps1`, `Test-Secrets.ps1` or `Test-Wo
 its file, and on its line when known, shown in the pull request. CI also passes `-CommitRange`: the commits of the pull
 request, or those pushed to `main`, merges and Dependabot's commits excepted, each badly written message being an
 annotation naming the commit. On a pull request to `main`, a second job, `source`, checks that it comes from `develop`
-of this repository ([Contributing: pull requests](CONTRIBUTING.md#pull-requests)). Outside GitHub Actions the output is
-unchanged, apart from the durations.
+of this repository ([Contributing: pull requests](CONTRIBUTING.md#branches-and-merges)). Outside GitHub Actions the
+output is unchanged, apart from the durations.
 
 An annotation is public on a public repository: like the console messages, it never contains a matched value.
 
@@ -65,7 +67,7 @@ An annotation is public on a public repository: like the console messages, it ne
 Don't touch the user's real files. Point `QBIT_PROTON_PORT_HOME` to a temporary folder, copy `.env` and `secret.xml`
 into it, and break the copies. Remove the variable and the folder afterwards.
 
-| Case              | How to break it                                  | Expected                                     |
+| Case              | Breakage                                         | Expected                                     |
 |-------------------|--------------------------------------------------|----------------------------------------------|
 | Missing `.env`    | Empty temporary folder                           | `.env` created from the template, then error |
 | Missing key       | `.env` copied, no `secret.xml`, `-SyncOnly`      | "API key not stored yet"                     |

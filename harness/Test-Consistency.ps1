@@ -6,10 +6,10 @@
 .DESCRIPTION
     Rules:
       1. The script parses without errors.
-      2. Every script parameter appears in README.md as -Name.
-      3. Every setting in .env.example and every overriding environment variable appears in README.md.
+      2. Every script parameter appears in the user documentation (README.md and docs/user/*.md) as -Name.
+      3. Every setting in .env.example and every overriding environment variable appears in the user documentation.
       4. No omission: every error (throw), warning (Write-Log WARN) and WebUI diagnostic of the script
-         is matched by a row of the README troubleshooting tables.
+         is matched by a row of the tables of docs/user/TROUBLESHOOTING.md.
       5. No stale entry: every message fragment quoted in the troubleshooting tables exists in the script.
       6. Every relative link in the Markdown files resolves, inline or reference-style.
       7. Every anchor (#heading) of a link to a Markdown file matches a heading of that file.
@@ -48,6 +48,8 @@ Set-StrictMode -Version Latest
 $ScriptFile = 'Sync-QbitProtonPort.ps1'
 $ScriptPath = Join-Path $Root $ScriptFile
 $ReadmePath = Join-Path $Root 'README.md'
+$UserDocsDir = Join-Path $Root 'docs/user'
+$TroubleshootingFile = 'docs/user/TROUBLESHOOTING.md'
 $EnvExample = Join-Path $Root '.env.example'
 $Failures   = [Collections.Generic.List[string]]::new()
 . (Join-Path $PSScriptRoot 'GitHubActions.ps1')
@@ -62,7 +64,9 @@ $SystemEnv = 'LOCALAPPDATA', 'APPDATA', 'USERNAME', 'USERDOMAIN'
 $MinLength = 10
 $TrimChars = [char[]]" `t.,:;()'`"!?"
 
-$readme = Get-Content $ReadmePath -Raw -Encoding utf8
+# User documentation: the README and the files under docs/user/.
+$userDocs = (@(Get-Item $ReadmePath) + @(Get-ChildItem $UserDocsDir -Filter *.md -File -ErrorAction SilentlyContinue) |
+    ForEach-Object { Get-Content $_.FullName -Raw -Encoding utf8 }) -join "`n"
 $scriptText = Get-Content $ScriptPath -Raw -Encoding utf8
 $templateNames = foreach ($line in Get-Content $EnvExample -Encoding utf8) {
     if ($line -match '^\s*([A-Z0-9_]+)\s*=') { $Matches[1] }
@@ -76,18 +80,18 @@ foreach ($e in $parseErrors) { Fail 'parse' "line $($e.Extent.StartLineNumber): 
 # --- 2. Parameters ---------------------------------------------------------------------
 foreach ($p in $ast.ParamBlock.Parameters) {
     $name = $p.Name.VariablePath.UserPath
-    if ($readme -notmatch "-$name\b") { Fail 'params' "parameter -$name is not documented in README.md" $ScriptFile $p.Extent.StartLineNumber }
+    if ($userDocs -notmatch "-$name\b") { Fail 'params' "parameter -$name is not documented in the user documentation" $ScriptFile $p.Extent.StartLineNumber }
 }
 
 # --- 3. Settings and environment variables ------------------------------------------
 foreach ($name in $templateNames) {
-    if ($readme -notmatch "``$name``") { Fail 'settings' "setting $name (.env.example) is not documented in README.md" '.env.example' }
+    if ($userDocs -notmatch "``$name``") { Fail 'settings' "setting $name (.env.example) is not documented in the user documentation" '.env.example' }
 }
 $envVars = $ast.FindAll({ param($n) $n -is [Management.Automation.Language.VariableExpressionAst] -and
         $n.VariablePath.DriveName -eq 'env' }, $true) |
     ForEach-Object { $_.VariablePath.UserPath -replace '^env:', '' } | Sort-Object -Unique
 foreach ($v in $envVars | Where-Object { $_ -notin $SystemEnv }) {
-    if ($readme -notmatch "``$v``") { Fail 'settings' "environment variable $v is not documented in README.md" $ScriptFile }
+    if ($userDocs -notmatch "``$v``") { Fail 'settings' "environment variable $v is not documented in the user documentation" $ScriptFile }
 }
 
 # --- Arguments of a command call, by parameter name then by position ----------------------
@@ -156,9 +160,10 @@ if ($diag) {
     }
 }
 
-# --- Troubleshooting fragments of the README -------------------------------------------
-$section = [regex]::Match($readme, '(?ms)^## Troubleshooting\s*$(.*?)(?=^## |\z)').Groups[1].Value
-if (-not $section) { Fail 'readme' 'README.md has no "## Troubleshooting" section' 'README.md' }
+# --- Troubleshooting fragments ----------------------------------------------------------
+$troubleshootingPath = Join-Path $Root $TroubleshootingFile
+$section = if (Test-Path $troubleshootingPath) { Get-Content $troubleshootingPath -Raw -Encoding utf8 } else { '' }
+if (-not $section) { Fail 'troubleshooting' "$TroubleshootingFile is missing or empty" $TroubleshootingFile }
 $fragments = foreach ($row in $section -split "`r?`n" | Where-Object { $_ -match '^\|\s*`' }) {
     $firstCell = ($row -split '(?<!\\)\|')[1]
     foreach ($m in [regex]::Matches($firstCell, '`([^`]+)`')) {
@@ -174,12 +179,12 @@ foreach ($msg in $messages) {
     if (-not $msg.Parts) { continue }   # bare rethrow or fully dynamic message
     $covered = $msg.Parts | Where-Object { $part = $_
         $fragments | Where-Object { $_.Length -ge $MinLength -and ($part.Contains($_) -or $_.Contains($part)) } }
-    if (-not $covered) { Fail 'omission' "line $($msg.Line): '$($msg.Parts[0])' has no row in README Troubleshooting" $ScriptFile $msg.Line }
+    if (-not $covered) { Fail 'omission' "line $($msg.Line): '$($msg.Parts[0])' has no row in $TroubleshootingFile" $ScriptFile $msg.Line }
 }
 
 # --- 5. No stale entry -------------------------------------------------------------------
 foreach ($f in $fragments | Sort-Object -Unique) {
-    if (-not $scriptText.Contains($f)) { Fail 'stale' "README Troubleshooting quotes '$f', which the script no longer contains" 'README.md' }
+    if (-not $scriptText.Contains($f)) { Fail 'stale' "$TroubleshootingFile quotes '$f', which the script no longer contains" $TroubleshootingFile }
 }
 
 # --- Markdown files: lines outside fenced code blocks ----------------------------------------

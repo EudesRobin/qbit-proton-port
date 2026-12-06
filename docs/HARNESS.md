@@ -23,9 +23,9 @@ Routed from [AGENTS.md](../AGENTS.md#sections-to-read), which holds the
 Each check lists its rules in its own header, which is the reference: update the header with the rule. A new check is
 added to `Invoke-Harness.ps1`, never to its callers (pre-commit hook, CI).
 
-A troubleshooting row of the README quotes the fixed part of a message in backticks, with `...` for a variable part. A
-message whose fixed part is too short (under 10 characters) can't be matched: reword it so it starts with a meaningful
-fixed phrase.
+A row of [`docs/user/TROUBLESHOOTING.md`](user/TROUBLESHOOTING.md) quotes the fixed part of a message in backticks, with
+`...` for a variable part. A message whose fixed part is too short (under 10 characters) can't be matched: reword it so
+it starts with a meaningful fixed phrase.
 
 `Test-Harness.ps1` runs each check against a temporary copy of the repository broken on purpose, and expects it to fail
 with a given message; it also expects the real repository to pass. The copies are prepared one after the other, then the
@@ -44,7 +44,8 @@ No check covers the following, which is applied by hand:
 
 - the Definition of Done itself: that **Run** was done and its output read, that an added check was seen failing, that
   CI was seen passing on a pull request changing a workflow;
-- the README beyond its mechanical part: a statement that became wrong, a behaviour not documented;
+- the user documentation (README, `docs/user/`) beyond its mechanical part: a statement that became wrong, a behaviour
+  not documented;
 - the documentation conventions beyond their mechanical part: lines filled as far as they go, the length of sections,
   the wording of the routing and contents tables (see [Contributing](CONTRIBUTING.md#checked-rules));
 - the presence of a changelog entry, and the wording of the entries;

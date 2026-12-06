@@ -15,7 +15,7 @@ Routed from [AGENTS.md](../AGENTS.md#sections-to-read), which holds the
 | [`harness/Test-Unit.ps1`](../harness/Test-Unit.ps1)                   | Pester tests of the script's functions, in [`tests/`](../tests/Sync-QbitProtonPort.Tests.ps1): Proton VPN log, `qBittorrent.ini`, `.env`                                                    |
 | [`harness/requirements.txt`](../harness/requirements.txt)             | Not a check: the pinned Python tools of the checks, installed by CI                                                                                                                         |
 | [`harness/Test-CommitMessage.ps1`](../harness/Test-CommitMessage.ps1) | Commit message rules (see [Contributing](CONTRIBUTING.md#commits)): one message for the hook, or the commits of a range with `Invoke-Harness.ps1 -CommitRange`                              |
-| [`harness/Test-Harness.ps1`](../harness/Test-Harness.ps1)             | Tests of the checks: each rule seen failing on a broken case                                                                                                                                |
+| [`harness/Test-Harness.ps1`](../harness/Test-Harness.ps1)             | Tests of the checks: each rule seen failing on a broken case, cases run in parallel; `-Check` for one check's cases                                                                         |
 | [`harness/GitHubActions.ps1`](../harness/GitHubActions.ps1)           | Not a check: annotations, log groups and job summary on GitHub Actions, dot-sourced by the checks                                                                                           |
 
 ## Coverage of the checks
@@ -28,8 +28,11 @@ message whose fixed part is too short (under 10 characters) can't be matched: re
 fixed phrase.
 
 `Test-Harness.ps1` runs each check against a temporary copy of the repository broken on purpose, and expects it to fail
-with a given message; it also expects the real repository to pass. A rule added to a check isn't done until its broken
-case is in `Test-Harness.ps1` and was seen failing against the check without the rule. A change to a function covered by
+with a given message; it also expects the real repository to pass. The copies are prepared one after the other, then the
+checks run in parallel, one process per case with its own environment, and the results come in the order of the cases.
+While working on one check, `.\harness\Test-Harness.ps1 -Check Test-Consistency.ps1` runs only its cases; the pre-commit
+hook and CI run them all. A rule added to a check isn't done until its broken case is in `Test-Harness.ps1` and was seen
+failing against the check without the rule. A change to a function covered by
 [`tests/`](../tests/Sync-QbitProtonPort.Tests.ps1) updates its tests in the same commit, and a new behaviour of such a
 function gets a test seen failing first. Each test points every path into Pester's `TestDrive` and mocks `Write-Log`: a
 test never touches the user's real files.

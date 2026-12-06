@@ -16,7 +16,15 @@
 
     Literals that look private (addresses, user paths, fingerprints, keys) are built by concatenation,
     so that Test-Secrets.ps1 passes on this file.
+
+    The targets are prepared one after the other, then the checks run in parallel, one process per case with its own
+    environment, and the results are reported in the order of the cases.
+
+.PARAMETER Check
+    Runs only the cases of this check, such as Test-Consistency.ps1, while working on it. The pre-commit hook and CI
+    run every case.
 #>
+param([string] $Check)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
@@ -24,8 +32,10 @@ $Root = Split-Path $PSScriptRoot -Parent
 # The checks write UTF-8 (GitHubActions.ps1): read their output as such.
 try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch { Write-Verbose "Output encoding unchanged: $_" }
 
+# Listed once: every copy has the same files.
+$RepoFiles = @(git -C $Root ls-files --cached --others --exclude-standard)
 function Copy-Repository([string] $Destination) {
-    foreach ($rel in git -C $Root ls-files --cached --others --exclude-standard) {
+    foreach ($rel in $RepoFiles) {
         $source = Join-Path $Root $rel
         if (-not (Test-Path $source -PathType Leaf)) { continue }   # deleted in the working tree
         $target = Join-Path $Destination $rel
@@ -237,35 +247,76 @@ $Cases = @(
     Case 'commit range: annotation in CI' $M empty (Commits 'corrige la lecture') 1 '::error title=commit ' $RangeArgs -Env @{ GITHUB_ACTIONS = 'true' }
 )
 
-$failed = 0
+if ($Check) {
+    $Check = [IO.Path]::ChangeExtension($Check, '.ps1')
+    $Cases = @($Cases | Where-Object Check -eq $Check)
+    if (-not $Cases) { Write-Host "No case for check '$Check'." -ForegroundColor Red; exit 1 }
+}
+
+# --- Preparation, one case after the other: alterations are script blocks bound to this session ---------------------
 $skipped = 0
 $CiVariables = 'GITHUB_ACTIONS', 'GITHUB_STEP_SUMMARY'
-$saved = @{}
-foreach ($name in @('QBIT_PROTON_PORT_HOME') + $CiVariables) { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
-foreach ($c in $Cases) {
-    if ($c.Requires -and -not (& $c.Requires)) {
-        Write-Host "skip  $($c.Name) : needs {$($c.Requires.ToString().Trim())}" -ForegroundColor Yellow
-        $skipped++
-        continue
-    }
-    $work = Join-Path ([IO.Path]::GetTempPath()) "qbit-harness-$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
-    $target = if ($c.Target -eq 'real') { $Root } else { Join-Path $work 'target' }
-    $dataDir = Join-Path $work 'data'
-    try {
+$runs = [Collections.Generic.List[object]]::new()
+$works = [Collections.Generic.List[string]]::new()
+try {
+    foreach ($c in $Cases) {
+        if ($c.Requires -and -not (& $c.Requires)) {
+            Write-Host "skip  $($c.Name) : needs {$($c.Requires.ToString().Trim())}" -ForegroundColor Yellow
+            $skipped++
+            continue
+        }
+        $work = Join-Path ([IO.Path]::GetTempPath()) "qbit-harness-$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
+        $target = if ($c.Target -eq 'real') { $Root } else { Join-Path $work 'target' }
+        $dataDir = Join-Path $work 'data'
+        $works.Add($work)
         New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
         foreach ($name in $c.Data.Keys) { Set-Content -Path (Join-Path $dataDir $name) -Value $c.Data[$name] -Encoding utf8 }
         if ($c.Target -ne 'real') { New-Item -ItemType Directory -Path $target | Out-Null }
         if ($c.Target -eq 'copy') { Copy-Repository $target }
         if ($c.Alter) { & $c.Alter $target | Out-Null }
-        $arguments = @($c.Arguments | ForEach-Object { $_.Replace('{root}', $target) })
-        $env:QBIT_PROTON_PORT_HOME = $dataDir
-        foreach ($name in $CiVariables) { [Environment]::SetEnvironmentVariable($name, $c.Env[$name]) }
-        $output = (& pwsh -NoProfile -File (Join-Path $PSScriptRoot $c.Check) @arguments 2>&1 | Out-String)
-        $exit = $LASTEXITCODE
-    } finally {
-        foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
-        if (Test-Path $work) { Remove-Item $work -Recurse -Force }
+        # The environment of the check's process: its own data folder, and only the CI variables the case sets.
+        $environment = @{ QBIT_PROTON_PORT_HOME = $dataDir }
+        foreach ($name in $CiVariables) { $environment[$name] = $c.Env[$name] }
+        $runs.Add([pscustomobject]@{
+            Index       = $runs.Count
+            Case        = $c
+            Work        = $work
+            Script      = Join-Path $PSScriptRoot $c.Check
+            Arguments   = @($c.Arguments | ForEach-Object { $_.Replace('{root}', $target) })
+            Environment = $environment
+        })
     }
+
+    # --- Checks in parallel: one process per case, its environment set on the process, never on this one ------------
+    $results = $runs | ForEach-Object -ThrottleLimit ([Environment]::ProcessorCount) -Parallel {
+        $info = [Diagnostics.ProcessStartInfo]::new('pwsh')
+        foreach ($a in @('-NoProfile', '-File', $_.Script) + $_.Arguments) { $info.ArgumentList.Add($a) }
+        $info.UseShellExecute = $false
+        $info.RedirectStandardOutput = $true
+        $info.RedirectStandardError = $true
+        $info.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
+        $info.StandardErrorEncoding = [Text.UTF8Encoding]::new($false)
+        foreach ($name in $_.Environment.Keys) {
+            if ($null -eq $_.Environment[$name]) { [void]$info.Environment.Remove($name) }
+            else { $info.Environment[$name] = $_.Environment[$name] }
+        }
+        $process = [Diagnostics.Process]::Start($info)
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        $process.WaitForExit()
+        [pscustomobject]@{ Index = $_.Index; Exit = $process.ExitCode; Output = $stdout.Result + $stderr.Result }
+    }
+} finally {
+    foreach ($work in $works) { if (Test-Path $work) { Remove-Item $work -Recurse -Force } }
+}
+
+# --- Results, in the order of the cases -----------------------------------------------------------------------------
+$failed = 0
+foreach ($run in $runs) {
+    $result = $results | Where-Object Index -eq $run.Index | Select-Object -First 1
+    $c = $run.Case
+    $output = if ($result) { $result.Output } else { '' }
+    $exit = if ($result) { $result.Exit } else { $null }
     if ($exit -eq $c.Exit -and $output.Contains($c.Expect) -and -not ($c.Absent -and $output.Contains($c.Absent))) {
         Write-Host "ok    $($c.Name)" -ForegroundColor Gray
     } else {

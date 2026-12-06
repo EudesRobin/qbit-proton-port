@@ -18,6 +18,7 @@ section: an existing setup needs you to act.
   scripts and workflows; Markdown lines of 120 characters; a contents table in long documents, on the model of the
   routing table. Contributing sections split so that a reference can target each topic.
 - The pull request template lists the trials run for real and approved by the user.
+- Contributors reinstall the pinned zizmor after each update of `harness/requirements.txt`.
 
 ### 🧹 Maintenance
 

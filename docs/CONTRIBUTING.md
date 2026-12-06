@@ -27,7 +27,7 @@ git config core.hooksPath .githooks
 
 ### Tools
 
-Some checks need tools that don't ship with Windows. Install them once, at the versions CI uses:
+Some checks need tools that don't ship with Windows. Install them at the versions CI uses:
 
 ```powershell
 python -m pip install -r harness/requirements.txt                       # zizmor, audit of the workflows
@@ -39,6 +39,10 @@ Install-PSResource PSScriptAnalyzer -Version 1.25.0 -Scope CurrentUser -TrustRep
 any PSScriptAnalyzer version work locally (`Update-Module Pester` keeps Pester current); CI pins both versions in the
 [CI workflow](../.github/workflows/validate.yml), updated by hand since Dependabot doesn't follow PowerShell Gallery
 modules.
+
+The local zizmor stays at the version pinned in [`harness/requirements.txt`](../harness/requirements.txt): after a
+Dependabot update of that file is merged, run the `pip install` command above again. An older version can miss a finding
+that CI reports. `Test-Workflows.ps1` prints the version it ran.
 
 ## PowerShell code
 

@@ -1,5 +1,6 @@
-# Runs the harness on every push to main, every pull request and on demand (AGENTS.md#definition-of-done--verification-loop), and, on a pull request
-# to main, checks that it comes from develop (docs/CONTRIBUTING.md#branches-and-merges).
+# Runs the harness on every push to main, every pull request and on demand
+# (AGENTS.md#definition-of-done--verification-loop), and, on a pull request to main, checks that it comes from develop
+# (docs/CONTRIBUTING.md#branches-and-merges).
 # Proton VPN and qBittorrent are absent here: only the offline checks run.
 # The harness groups its log per check, annotates problems on their file and line, and fills the job summary.
 # No run on a push to develop: a pull request to develop is up to date before its merge, and its run already checked the

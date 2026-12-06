@@ -25,8 +25,9 @@ section: an existing setup needs you to act.
   pull request from `develop`. The `source` CI check refuses a pull request to `main` from any other branch.
 - Markdown and YAML files reformatted, with Markdown and code comments wrapped at 120 characters, each line filled; the
   Release workflow joins the wrapped lines of the changelog section, so that release notes keep one line per entry.
-- `Test-Consistency.ps1` checks the section sign, the width of Markdown lines, the contents of long documents and the
-  section references of scripts, workflows and hooks; a CI workflow comment naming a section that didn't exist is fixed.
+- `Test-Consistency.ps1` checks the section sign, the width of Markdown lines and comments, the contents of long
+  documents and the section references of scripts, workflows and hooks; a CI workflow comment naming a section that
+  didn't exist is fixed.
 
 ## [1.1.0] - 2026-10-15
 

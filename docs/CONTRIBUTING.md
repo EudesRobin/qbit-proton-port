@@ -173,8 +173,8 @@ cut only where it no longer fits.
 ### Checked rules
 
 `Test-Consistency.ps1` checks the section sign outside code, the width and the first character of Markdown lines, the
-contents of a long file under `docs/`, and the form and anchors of section references in scripts, workflows and hooks.
-Filling each line, the length of sections and the wording of the tables are checked by reading.
+width of comments, the contents of a long file under `docs/`, and the form and anchors of section references in scripts,
+workflows and hooks. Filling each line, the length of sections and the wording of the tables are checked by reading.
 
 ### Duplicated rules
 

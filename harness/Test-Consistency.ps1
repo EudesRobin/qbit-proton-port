@@ -24,7 +24,7 @@
      12. No section sign (U+00A7) outside code, in the Markdown files and in the files of rule 15: a reference to a
          section is a link to its anchor.
      13. A Markdown line outside code blocks, tables and @formatter:off/on blocks is 120 characters at most, and doesn't
-         start with ':', ';', '?' or '!'.
+         start with ':', ';', '?' or '!'. A full-line comment of the files of rule 15 is 120 characters at most.
      14. A file under docs/ over 100 lines has a ## Contents section that links to each of its other level-2 sections.
      15. In the PowerShell files, workflows, git hooks and harness/requirements.txt, a section is referred to as
          <file>.md#<anchor>, path from the root: the form ([see ]<file>.md, <Section>) is refused, and the file and the
@@ -232,8 +232,9 @@ foreach ($md in $mdFiles) {
         if (($line -replace '`[^`]*`', '').Contains($SectionSign)) {
             Fail 'section-sign' "${rel}: line ${n}: section sign outside code: link to the section's anchor instead" $rel $n
         }
-        if ($line -match '@formatter:off') { $off = $true; continue }
-        if ($line -match '@formatter:on') { $off = $false; continue }
+        # A marker is a line of its own: a mention in the text doesn't count.
+        if ($line -match '^\s*<!-- @formatter:off -->\s*$') { $off = $true; continue }
+        if ($line -match '^\s*<!-- @formatter:on -->\s*$') { $off = $false; continue }
         if ($off -or $line -match '^\s*\|') { continue }
         $width = [Globalization.StringInfo]::new($line).LengthInTextElements
         if ($width -gt $MaxWidth) { Fail 'width' "${rel}: line ${n}: $width characters, over $MaxWidth" $rel $n }
@@ -290,6 +291,11 @@ foreach ($file in $refFiles) {
     $rel = [IO.Path]::GetRelativePath($Root, $file.FullName) -replace '\\', '/'
     $text = Get-Content $file.FullName -Raw -Encoding utf8
     if ($text.Contains($SectionSign)) { Fail 'section-sign' "${rel}: section sign: refer to a section as <file>.md#<anchor>" $rel }
+    $n = 0
+    foreach ($line in $text -split "`r?`n") {
+        $n++
+        if ($line -match '^\s*#' -and $line.Length -gt $MaxWidth) { Fail 'width' "${rel}: line ${n}: comment of $($line.Length) characters, over $MaxWidth" $rel $n }
+    }
     foreach ($m in [regex]::Matches($text, '\((?:see )?([\w./-]+\.md), [A-Z][^)]*\)')) {
         Fail 'refs' "${rel}: '$($m.Value)': write the section as <file>.md#<anchor>" $rel (Get-LineNumber $text $m.Index)
     }

@@ -153,6 +153,8 @@ $Cases = @(
     Case 'consistency: section sign in Markdown' $C copy (Add-Text 'README.md' "`nAs in $($Sect)2.") 1 '[section-sign] README.md'
     Case 'consistency: section sign in a script' $C copy (Add-Text 'harness/Test-Lint.ps1' "`n# As in $($Sect)2.") 1 '[section-sign] harness/Test-Lint.ps1'
     Case 'consistency: line over 120 characters' $C copy (Add-Text 'docs/HARNESS.md' "`n$('word ' * 30)") 1 '[width] docs/HARNESS.md'
+    Case 'consistency: marker mentioned in the text' $C copy (Add-Text 'README.md' "`nThe ``<!-- @formatter:off -->`` marker.`n$('word ' * 30)") 1 '[width] README.md'
+    Case 'consistency: comment over 120 characters' $C copy (Add-Text '.github/dependabot.yml' "`n# $('word ' * 30)") 1 '[width] .github/dependabot.yml'
     Case 'consistency: line starting with punctuation' $C copy (Add-Text 'README.md' "`nText`n: more") 1 "starts with ':'"
     Case 'consistency: exempt long lines, section sign in code' $C copy (Add-Text 'README.md' "`n<!-- @formatter:off -->`n$('x' * 130)`n<!-- @formatter:on -->`n`n| A |`n|---|`n| $('y' * 130) |`n`n``$Sect``") 0 'PASSED'
     Case 'consistency: long document without contents' $C copy (Edit-Text 'docs/CONTRIBUTING.md' '## Contents' '## Summary') 1 'no ## Contents section'

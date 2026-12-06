@@ -9,6 +9,8 @@ section: an existing setup needs you to act.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-06
+
 ### 📝 Documentation
 
 - Issue forms for bugs and feature requests, and a pull request template with the Definition of Done as a checklist,
@@ -103,7 +105,8 @@ section: an existing setup needs you to act.
 - Commands `-SyncOnly`, `-PauseOnError`, `-RegisterTask`, `-UnregisterTask`, `-ShowConfig`, `-ResetCredential` and
   `-NewCertificate`.
 
-[Unreleased]: https://github.com/EudesRobin/qbit-proton-port/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/EudesRobin/qbit-proton-port/compare/1.1.1...HEAD
+[1.1.1]: https://github.com/EudesRobin/qbit-proton-port/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/EudesRobin/qbit-proton-port/compare/1.0.3...1.1.0
 [1.0.3]: https://github.com/EudesRobin/qbit-proton-port/compare/1.0.2...1.0.3
 [1.0.2]: https://github.com/EudesRobin/qbit-proton-port/compare/1.0.1...1.0.2

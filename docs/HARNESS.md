@@ -1,6 +1,6 @@
 # Harness — checks and failure cases
 
-Routed from [AGENTS.md](../AGENTS.md#where-to-look), which holds the
+Routed from [AGENTS.md](../AGENTS.md#sections-to-read), which holds the
 [Definition of Done and its verification loop](../AGENTS.md#definition-of-done--verification-loop).
 
 ## Scripts
@@ -18,7 +18,7 @@ Routed from [AGENTS.md](../AGENTS.md#where-to-look), which holds the
 | [`harness/Test-Harness.ps1`](../harness/Test-Harness.ps1)             | Tests of the checks: each rule seen failing on a broken case                                                                                                                                |
 | [`harness/GitHubActions.ps1`](../harness/GitHubActions.ps1)           | Not a check: annotations, log groups and job summary on GitHub Actions, dot-sourced by the checks                                                                                           |
 
-## What the checks cover
+## Coverage of the checks
 
 Each check lists its rules in its own header, which is the reference: update the header with the rule. A new check is
 added to `Invoke-Harness.ps1`, never to its callers (pre-commit hook, CI).
@@ -67,7 +67,7 @@ An annotation is public on a public repository: like the console messages, it ne
 Don't touch the user's real files. Point `QBIT_PROTON_PORT_HOME` to a temporary folder, copy `.env` and `secret.xml`
 into it, and break the copies. Remove the variable and the folder afterwards.
 
-| Case              | How to break it                                  | Expected                                     |
+| Case              | Breakage                                         | Expected                                     |
 |-------------------|--------------------------------------------------|----------------------------------------------|
 | Missing `.env`    | Empty temporary folder                           | `.env` created from the template, then error |
 | Missing key       | `.env` copied, no `secret.xml`, `-SyncOnly`      | "API key not stored yet"                     |

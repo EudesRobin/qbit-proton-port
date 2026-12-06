@@ -1,6 +1,6 @@
 # Contributing
 
-Routed from [AGENTS.md](../AGENTS.md#where-to-look). Its security rules and verification loop apply to every change.
+Routed from [AGENTS.md](../AGENTS.md#sections-to-read). Its security rules and verification loop apply to every change.
 
 ## Contents
 
@@ -134,12 +134,19 @@ actions.
 Documentation is in English. It describes the result, not the process.
 
 The README is the user's documentation; [AGENTS.md](../AGENTS.md) and this folder hold the instructions for agents and
-contributors. When to update them is part of the [verification loop](../AGENTS.md#loop-after-every-edit).
+contributors. The [verification loop](../AGENTS.md#loop-after-every-edit) sets when they are updated.
+
+### Wording
+
+- A heading or a table column header is a noun phrase, such as "Sections to read", "Coverage of the checks" or "Role",
+  never a clause such as "Where to look", "How it works" or "What it does".
+- An action of a routing or contents table starts with a verb, in the affirmative: "Publish a release".
+- A sentence states the rule or the result in the affirmative, not the reasons or the search that led to it.
 
 ### New documents
 
-A new file under `docs/` gets a row in [Where to look](../AGENTS.md#where-to-look), and starts with the line
-`Routed from [AGENTS.md](../AGENTS.md#where-to-look).`, followed by what it covers.
+A new file under `docs/` gets a row in [Sections to read](../AGENTS.md#sections-to-read), and starts with the line
+`Routed from [AGENTS.md](../AGENTS.md#sections-to-read).`, followed by what it covers.
 
 ### Section references
 
@@ -162,7 +169,7 @@ A file under `docs/` over 100 lines opens, after its introduction, on a `## Cont
 other level-2 sections. AGENTS.md, README.md and CHANGELOG.md have none: AGENTS.md is read whole, and the README is the
 user's.
 
-The routing table of [AGENTS.md](../AGENTS.md#where-to-look) and the contents tables follow one model: two columns,
+The routing table of [AGENTS.md](../AGENTS.md#sections-to-read) and the contents tables follow one model: two columns,
 "Action" and "Section to read"; the action in the infinitive ("Publish a release"), the section as a link to its anchor.
 
 ### Line width
@@ -177,23 +184,24 @@ cut only where it no longer fits.
 ### Checked rules
 
 `Test-Consistency.ps1` checks the section sign outside code, the width and the first character of Markdown lines, the
-width of comments, the contents of a long file under `docs/`, and the form and anchors of section references in scripts,
-workflows and hooks. Filling each line, the length of sections and the wording of the tables are checked by reading.
+width of comments, the contents of a long file under `docs/`, the form and anchors of section references in scripts,
+workflows and hooks, and refuses, outside `CHANGELOG.md`, a heading or a column header that starts with "What", "When",
+"Where", "Why" or "How". Filling each line, the length of sections and the rest of the wording are checked by reading.
 
 ### Duplicated rules
 
 Some rules are written in several places on purpose, each copy for its own reader. A change to one of them updates all
 its copies in the same commit:
 
-| Rule                                                                                            | Copies                                                                                                                                                                                                         |
-|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Read AGENTS.md before any action                                                                | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [copilot-instructions.md](../.github/copilot-instructions.md)                                                                                            |
-| Enable the git hooks (`git config core.hooksPath .githooks`)                                    | [Git hooks](#git-hooks), [`pre-commit`](../.githooks/pre-commit), [`commit-msg`](../.githooks/commit-msg)                                                                                                      |
-| Commit rules: prefixes, 50 words, no final period, no AI attribution                            | [Commits](#commits), the header of [`Test-CommitMessage.ps1`](../harness/Test-CommitMessage.ps1), [`commit-msg`](../.githooks/commit-msg)                                                                      |
-| Changelog subsections and their order                                                           | [Changelog](#changelog), the introduction of [CHANGELOG.md](../CHANGELOG.md), rule 11 of [`Test-Consistency.ps1`](../harness/Test-Consistency.ps1)                                                             |
-| Read the 💥 Upgrade section before a major version                                              | [README](../README.md#updating), the introduction of [CHANGELOG.md](../CHANGELOG.md)                                                                                                                           |
-| Verification boxes and validated trials: remove what doesn't apply, tick only what was verified | [Description](#description), the comments of the [pull request template](../.github/pull_request_template.md)                                                                                                  |
-| Section sign, line width, contents and references in scripts                                    | [Section references](#section-references), [Line width](#line-width), [Contents and routing tables](#contents-and-routing-tables), rules 12 to 15 of [`Test-Consistency.ps1`](../harness/Test-Consistency.ps1) |
+| Rule                                                                                            | Copies                                                                                                                                                                                                                              |
+|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Read AGENTS.md before any action                                                                | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [copilot-instructions.md](../.github/copilot-instructions.md)                                                                                                                 |
+| Enable the git hooks (`git config core.hooksPath .githooks`)                                    | [Git hooks](#git-hooks), [`pre-commit`](../.githooks/pre-commit), [`commit-msg`](../.githooks/commit-msg)                                                                                                                           |
+| Commit rules: prefixes, 50 words, no final period, no AI attribution                            | [Commits](#commits), the header of [`Test-CommitMessage.ps1`](../harness/Test-CommitMessage.ps1), [`commit-msg`](../.githooks/commit-msg)                                                                                           |
+| Changelog subsections and their order                                                           | [Changelog](#changelog), the introduction of [CHANGELOG.md](../CHANGELOG.md), rule 11 of [`Test-Consistency.ps1`](../harness/Test-Consistency.ps1)                                                                                  |
+| Read the 💥 Upgrade section before a major version                                              | [README](../README.md#updating), the introduction of [CHANGELOG.md](../CHANGELOG.md)                                                                                                                                                |
+| Verification boxes and validated trials: remove what doesn't apply, tick only what was verified | [Description](#description), the comments of the [pull request template](../.github/pull_request_template.md)                                                                                                                       |
+| Headings, section sign, line width, contents and references in scripts                          | [Wording](#wording), [Section references](#section-references), [Line width](#line-width), [Contents and routing tables](#contents-and-routing-tables), rules 12 to 16 of [`Test-Consistency.ps1`](../harness/Test-Consistency.ps1) |
 
 ## Releases
 

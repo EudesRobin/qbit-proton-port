@@ -147,7 +147,7 @@ installing PowerShell another way, run `-NewShortcut` and `-RegisterTask` again 
 
 ## Usage
 
-| Command                                                       | What it does                                                                                         |
+| Command                                                       | Effect                                                                                               |
 |---------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
 | `.\Sync-QbitProtonPort.ps1`                                   | Sync the port, start qBittorrent if it's closed                                                      |
 | `.\Sync-QbitProtonPort.ps1 -SyncOnly`                         | Sync only if qBittorrent is already open; if it's closed, do nothing (used by the task)              |
@@ -210,7 +210,7 @@ Warnings (the run continues):
 | `not bound to the VPN interface yet`    | First launch only: qBittorrent may use all interfaces for a few seconds, until the script binds it to the VPN. The binding is then saved |
 | `Proton reports different ports`        | Proton gave different public and private ports, which is unexpected; the public one is used                                              |
 
-## How it works
+## Inner workings
 
 - **Port source.** Proton VPN logs the forwarded port about every 10 seconds in
   `%LOCALAPPDATA%\Proton\Proton VPN\Logs\client-logs.txt`. The script accepts a port only if it was reported within the

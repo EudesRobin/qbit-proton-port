@@ -162,6 +162,9 @@ $Cases = @(
     Case 'consistency: section named instead of its anchor' $C copy (Add-Text 'harness/Test-Lint.ps1' "`n# (see docs/CONTRIBUTING.md, Tools)") 1 "[refs] harness/Test-Lint.ps1: '(see docs/CONTRIBUTING.md, Tools)'"
     Case 'consistency: dead anchor in a hook' $C copy (Add-Text '.githooks/pre-commit' "`n# docs/HARNESS.md#nowhere") 1 'anchor matches no heading of HARNESS.md'
     Case 'consistency: dead file in a workflow' $C copy (Add-Text '.github/dependabot.yml' "`n# docs/ABSENT.md#setup") 1 'no file docs/ABSENT.md'
+    Case 'consistency: heading as a clause' $C copy (Add-Text 'docs/HARNESS.md' "`n## Where to look`n") 1 "[wording] docs/HARNESS.md"
+    Case 'consistency: column header as a clause' $C copy (Add-Text 'README.md' "`n| Option | What it does |`n|---|---|`n| a | b |") 1 "'What it does' starts with 'What'"
+    Case 'consistency: clauses allowed in the changelog' $C copy (Edit-Text 'CHANGELOG.md' '## [Unreleased]' "## [Unreleased]`n`n- How it works, where to look.") 0 'PASSED'
     Case 'consistency: valid references in a script' $C copy (Add-Text 'harness/Test-Lint.ps1' "`n# docs/CONTRIBUTING.md#tools https://example.com/x/README.md#nowhere") 0 'PASSED'
     Case 'consistency: annotation in CI' $C copy (Add-Text 'docs/HARNESS.md' "`n[x](./absent.md)") 1 '::error file=docs/HARNESS.md,line=' -Env @{ GITHUB_ACTIONS = 'true' }
     Case 'consistency: no annotation outside CI' $C copy (Add-Text 'docs/HARNESS.md' "`n[x](./absent.md)") 1 '[links]' -Absent '::error'

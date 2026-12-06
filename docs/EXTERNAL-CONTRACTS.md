@@ -1,6 +1,6 @@
 # External contracts
 
-Routed from [AGENTS.md](../AGENTS.md#where-to-look). Read this before changing or diagnosing how the script reads the
+Routed from [AGENTS.md](../AGENTS.md#sections-to-read). Read this before changing or diagnosing how the script reads the
 Proton VPN log, edits `qBittorrent.ini`, calls the Web API, detects a process or locates `pwsh.exe`.
 
 The script depends on formats it doesn't control. Check them against the real files before changing the parsing:

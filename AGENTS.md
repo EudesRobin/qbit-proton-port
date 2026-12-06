@@ -8,7 +8,7 @@ repository. [CLAUDE.md](./CLAUDE.md) and [.github/copilot-instructions.md](./.gi
 here. Read this file before any action: planning, editing or reviewing a file, answering a question about the project,
 running the script, committing. Pass it on to any sub-agent, with the documents its task needs.
 
-## Where to look
+## Sections to read
 
 The security rules and the verification loop below apply to every task. Before a task listed here, also read its
 document:
@@ -39,7 +39,7 @@ live (a new row here, a section of an existing document, or a new file under `do
 | `README.md`                        | User documentation. Its tables must match the script's parameters and error messages                                                                                                                                                                                                                    |
 | `CHANGELOG.md`                     | User-visible changes per release, as described in [Contributing: changelog](docs/CONTRIBUTING.md#changelog)                                                                                                                                                                                             |
 | `LICENSE`                          | MIT                                                                                                                                                                                                                                                                                                     |
-| `docs/`                            | Instructions read on demand, routed by [Where to look](#where-to-look)                                                                                                                                                                                                                                  |
+| `docs/`                            | Instructions read on demand, routed by [Sections to read](#sections-to-read)                                                                                                                                                                                                                                  |
 | `harness/`                         | Offline checks, all run by `Invoke-Harness.ps1`: see [docs/HARNESS.md](docs/HARNESS.md)                                                                                                                                                                                                                 |
 | `tests/`                           | Pester 6 tests of the script's functions, with Proton VPN mocked and every file in a temporary folder; run by `harness/Test-Unit.ps1`                                                                                                                                                                   |
 | `.githooks/`                       | `pre-commit` (Invoke-Harness, then `Test-Secrets -Staged`) and `commit-msg` (Test-CommitMessage)                                                                                                                                                                                                        |
@@ -70,7 +70,7 @@ prints the actual paths. Never move them back into the repository; `.gitignore` 
 
 ## Definition of Done — verification loop
 
-How to prove a change works in **this** project:
+These steps prove that a change works in **this** project:
 
 - **Run**: `.\Sync-QbitProtonPort.ps1 -SyncOnly` against the real Proton VPN and qBittorrent. Also run it without
   `-SyncOnly` when the launch path changed.
@@ -92,9 +92,9 @@ After **each** edit, before building anything on top of it, proposing a commit, 
 1. Run `.\harness\Invoke-Harness.ps1`.
 2. `Sync-QbitProtonPort.ps1` changed: run it for real (**Run** above), and read the output and exit code.
 3. A behaviour, parameter, setting, message or file location changed: update the README in the same commit (usage,
-   settings, troubleshooting, how it works, security), and this file or `docs/` when the layout, an external contract or
-   a security rule changed. Reread the sections the diff touches, fix any statement that became wrong, and document any
-   new behaviour that is missing: `Test-Consistency.ps1` covers only the mechanical part.
+   settings, troubleshooting, inner workings, security), and this file or `docs/` when the layout, an external contract
+   or a security rule changed. Reread the sections the diff touches, fix any statement that became wrong, and document
+   any new behaviour that is missing: `Test-Consistency.ps1` covers only the mechanical part.
 4. Every change, whatever its kind, outside Dependabot's pull requests, the release pull request and the publication
    pull request: add its entry under `[Unreleased]` in `CHANGELOG.md`, in the [category](docs/CONTRIBUTING.md#changelog)
    that fits.

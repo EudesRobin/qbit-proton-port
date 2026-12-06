@@ -16,7 +16,8 @@ section: an existing setup needs you to act.
 - Setup and updating take the latest release from `main`, or its ZIP, rather than the unreleased `develop`.
 - Contributor documentation rules: a section is referred to by a link to its anchor, or as `<file>.md#<anchor>` in
   scripts and workflows; Markdown lines of 120 characters; a contents table in long documents, on the model of the
-  routing table. Contributing sections split so that a reference can target each topic.
+  routing table; headings as noun phrases and table actions as affirmative verbs. Contributing sections split so that a
+  reference can target each topic. Headings renamed accordingly: README "How it works" is now "Inner workings".
 - The pull request template lists the trials run for real and approved by the user.
 - Contributors reinstall the pinned zizmor after each update of `harness/requirements.txt`.
 
@@ -27,8 +28,8 @@ section: an existing setup needs you to act.
 - Markdown and YAML files reformatted, with Markdown and code comments wrapped at 120 characters, each line filled; the
   Release workflow joins the wrapped lines of the changelog section, so that release notes keep one line per entry.
 - `Test-Consistency.ps1` checks the section sign, the width of Markdown lines and comments, the contents of long
-  documents and the section references of scripts, workflows and hooks; a CI workflow comment naming a section that
-  didn't exist is fixed.
+  documents, the section references of scripts, workflows and hooks, and headings that start with What, When, Where, Why
+  or How; a CI workflow comment naming a section that didn't exist is fixed.
 
 ## [1.1.0] - 2026-10-15
 

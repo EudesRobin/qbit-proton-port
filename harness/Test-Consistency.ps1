@@ -29,6 +29,8 @@
      15. In the PowerShell files, workflows, git hooks and harness/requirements.txt, a section is referred to as
          <file>.md#<anchor>, path from the root: the form ([see ]<file>.md, <Section>) is refused, and the file and the
          anchor exist. harness/Test-Harness.ps1 is skipped: its broken cases are written on purpose.
+     16. Outside CHANGELOG.md, no Markdown heading or table column header starts with What, When, Where, Why or How:
+         a heading is a noun phrase.
 
     Troubleshooting rows quote the static part of a message in backticks; "..." stands for a variable part.
     A message is matched when one of its static parts (10+ characters) and a quoted fragment contain each other.
@@ -239,6 +241,28 @@ foreach ($md in $mdFiles) {
         $width = [Globalization.StringInfo]::new($line).LengthInTextElements
         if ($width -gt $MaxWidth) { Fail 'width' "${rel}: line ${n}: $width characters, over $MaxWidth" $rel $n }
         if ($line -match '^\s*([:;?!])') { Fail 'width' "${rel}: line ${n}: starts with '$($Matches[1])'" $rel $n }
+    }
+
+    # --- 16. Headings and column headers are noun phrases ---------------------------------------
+    if ($rel -ne 'CHANGELOG.md') {
+        $n = 0; $inFence = $false; $previous = $null
+        foreach ($line in $text -split "`r?`n") {
+            $n++
+            if ($line -match '^\s*(```|~~~)') { $inFence = -not $inFence; $previous = $null; continue }
+            if ($inFence) { continue }
+            $titles = @(); $at = $n
+            if ($line -cmatch '^#{1,6}\s+(.+?)\s*$') { $titles = @($Matches[1]) }
+            # A column header is the row above a separator row.
+            if ($previous -match '^\s*\|' -and $line -match '^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$') {
+                $titles = @($previous.Trim().Trim('|') -split '\|' | ForEach-Object { $_.Trim() }); $at = $n - 1
+            }
+            foreach ($title in $titles) {
+                if ($title -cmatch '^(\d+(\.\d+)*\.?\s+)?(What|When|Where|Why|How)\b') {
+                    Fail 'wording' "${rel}: line ${at}: '$title' starts with '$($Matches[3])': write a noun phrase" $rel $at
+                }
+            }
+            $previous = $line
+        }
     }
 
     # --- 14. Contents of a long document ----------------------------------------------------------

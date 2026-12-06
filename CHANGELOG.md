@@ -30,6 +30,7 @@ section: an existing setup needs you to act.
 - `Test-Consistency.ps1` checks the section sign, the width of Markdown lines and comments, the contents of long
   documents, the section references of scripts, workflows and hooks, and headings that start with What, When, Where, Why
   or How; a CI workflow comment naming a section that didn't exist is fixed.
+- `Test-Harness.ps1` runs its cases in parallel, about three times faster, and `-Check` runs the cases of one check.
 
 ## [1.1.0] - 2026-10-15
 

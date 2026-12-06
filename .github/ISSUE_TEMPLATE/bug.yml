@@ -1,5 +1,5 @@
 name: Bug
-description: Report a behaviour of the script that differs from what the README describes, or an inaccurate passage of the documentation.
+description: Report a behaviour of the script that differs from what the documentation describes, or an inaccurate passage of the documentation.
 labels: [ "bug" ]
 body:
   - type: markdown

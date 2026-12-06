@@ -17,9 +17,11 @@ section: an existing setup needs you to act.
 - Contributor documentation rules: a section is referred to by a link to its anchor, or as `<file>.md#<anchor>` in
   scripts and workflows; Markdown lines of 120 characters; a contents table in long documents, on the model of the
   routing table; headings as noun phrases and table actions as affirmative verbs. Contributing sections split so that a
-  reference can target each topic. Headings renamed accordingly: README "How it works" is now "Inner workings".
+  reference can target each topic. Headings renamed accordingly.
 - The pull request template lists the trials run for real and approved by the user.
 - Contributors reinstall the pinned zizmor after each update of `harness/requirements.txt`.
+- The README keeps the setup and usage; configuration, troubleshooting, inner workings and security move to
+  `docs/user/`, which `Test-Consistency.ps1` checks against the script with the README.
 
 ### 🧹 Maintenance
 

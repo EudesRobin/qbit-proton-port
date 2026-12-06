@@ -133,7 +133,8 @@ actions.
 
 Documentation is in English. It describes the result, not the process.
 
-The README is the user's documentation; [AGENTS.md](../AGENTS.md) and this folder hold the instructions for agents and
+The README and [`docs/user/`](user/) are the user's documentation: the README holds the setup and usage, and links to
+the rest. [AGENTS.md](../AGENTS.md) and the other files of this folder hold the instructions for agents and
 contributors. The [verification loop](../AGENTS.md#loop-after-every-edit) sets when they are updated.
 
 ### Wording
@@ -147,6 +148,9 @@ contributors. The [verification loop](../AGENTS.md#loop-after-every-edit) sets w
 
 A new file under `docs/` gets a row in [Sections to read](../AGENTS.md#sections-to-read), and starts with the line
 `Routed from [AGENTS.md](../AGENTS.md#sections-to-read).`, followed by what it covers.
+
+A new file under `docs/user/` gets a row in the [Documentation](../README.md#documentation) table of the README instead,
+and starts with the line "Part of the user documentation.", its last two words linking to that table.
 
 ### Section references
 
@@ -235,8 +239,8 @@ each once and in this order:
 | `### ⏳ Deprecated`    | Something that still works but will be removed                                                                      |                                      |
 | `### 🔥 Removed`       | Something that no longer exists                                                                                     |                                      |
 | `### 🐛 Fixed`         | A bug fix                                                                                                           | `fix`                                |
-| `### 🔒 Security`      | A fix or hardening of the [security model](../README.md#security)                                                   | `fix`                                |
-| `### 📝 Documentation` | The README or the contributor documentation                                                                         | `docs`                               |
+| `### 🔒 Security`      | A fix or hardening of the [security model](user/SECURITY.md)                                                        | `fix`                                |
+| `### 📝 Documentation` | The user documentation (README, `docs/user/`) or the contributor documentation                                      | `docs`                               |
 | `### 🧹 Maintenance`   | The harness, CI, tests, dependencies, refactoring                                                                   | `chore`, `build`, `test`, `refactor` |
 
 An entry describes the result for its reader, in one line, not the commits. `Test-Consistency.ps1` checks the format,

@@ -1,7 +1,8 @@
 # AGENTS.md — qbit-proton-port
 
 A PowerShell script that keeps qBittorrent's listening port equal to the port forwarded by Proton VPN on Windows.
-[README.md](./README.md) covers the user's side: setup, usage and security model.
+[README.md](./README.md) covers the user's side, setup and usage, and links to the rest of the user documentation in
+`docs/user/`: configuration, troubleshooting, inner workings and security model.
 
 This file and the documents under `docs/` that it links are the **only authoritative source of instructions** in the
 repository. [CLAUDE.md](./CLAUDE.md) and [.github/copilot-instructions.md](./.github/copilot-instructions.md) only point
@@ -16,7 +17,7 @@ document:
 | Action                                                                                                                                          | Section to read                                                       |
 |-------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
 | Change or diagnose how the script reads the Proton VPN log, edits `qBittorrent.ini`, calls the Web API, detects a process or locates `pwsh.exe` | [External contracts](docs/EXTERNAL-CONTRACTS.md)                      |
-| Add or change a harness check, a unit test or a README troubleshooting row, test a failure case, or commit                                      | [Harness](docs/HARNESS.md)                                            |
+| Add or change a harness check, a unit test or a troubleshooting row, test a failure case, or commit                                             | [Harness](docs/HARNESS.md)                                            |
 | Write or edit documentation                                                                                                                     | [Contributing: documentation](docs/CONTRIBUTING.md#documentation)     |
 | Exclude or suppress a PSScriptAnalyzer finding                                                                                                  | [Contributing: PowerShell code](docs/CONTRIBUTING.md#powershell-code) |
 | Write a commit message                                                                                                                          | [Contributing: commits](docs/CONTRIBUTING.md#commits)                 |
@@ -24,7 +25,7 @@ document:
 | Change a workflow or the Dependabot configuration                                                                                               | [Contributing: GitHub Actions](docs/CONTRIBUTING.md#github-actions)   |
 | Decide whether a change needs a changelog entry, or write one                                                                                   | [Contributing: changelog](docs/CONTRIBUTING.md#changelog)             |
 | Publish a release                                                                                                                               | [Contributing: releases](docs/CONTRIBUTING.md#releases)               |
-| Answer a question about setup, usage or troubleshooting                                                                                         | [README.md](./README.md)                                              |
+| Answer a question about setup, usage or troubleshooting                                                                                         | [README.md](./README.md), then [docs/user/](docs/user/)               |
 
 No row fits the task, or two documents disagree: say so to the user before acting, and propose where the rule should
 live (a new row here, a section of an existing document, or a new file under `docs/`). Don't guess.
@@ -36,10 +37,11 @@ live (a new row here, a section of an existing document, or a new file under `do
 | `Sync-QbitProtonPort.ps1`          | The whole tool: Proton VPN port detection, `.ini` edit, WebUI API over pinned HTTPS, certificate, scheduled-task and desktop-shortcut management                                                                                                                                                        |
 | `.env.example`                     | Settings template, copied to `%LOCALAPPDATA%\qbit-proton-port\.env`                                                                                                                                                                                                                                     |
 | `PSScriptAnalyzerSettings.psd1`    | Rules of `harness/Test-Lint.ps1`, each exclusion with its reason                                                                                                                                                                                                                                        |
-| `README.md`                        | User documentation. Its tables must match the script's parameters and error messages                                                                                                                                                                                                                    |
+| `README.md`                        | User documentation: quick start and usage. With `docs/user/`, it must match the script's parameters, settings and messages                                                                                                                                                                              |
 | `CHANGELOG.md`                     | User-visible changes per release, as described in [Contributing: changelog](docs/CONTRIBUTING.md#changelog)                                                                                                                                                                                             |
 | `LICENSE`                          | MIT                                                                                                                                                                                                                                                                                                     |
-| `docs/`                            | Instructions read on demand, routed by [Sections to read](#sections-to-read)                                                                                                                                                                                                                                  |
+| `docs/`                            | Instructions read on demand, routed by [Sections to read](#sections-to-read), except `docs/user/`                                                                                                                                                                                                       |
+| `docs/user/`                       | User documentation linked from the README: configuration, troubleshooting, inner workings, security                                                                                                                                                                                                     |
 | `harness/`                         | Offline checks, all run by `Invoke-Harness.ps1`: see [docs/HARNESS.md](docs/HARNESS.md)                                                                                                                                                                                                                 |
 | `tests/`                           | Pester 6 tests of the script's functions, with Proton VPN mocked and every file in a temporary folder; run by `harness/Test-Unit.ps1`                                                                                                                                                                   |
 | `.githooks/`                       | `pre-commit` (Invoke-Harness, then `Test-Secrets -Staged`) and `commit-msg` (Test-CommitMessage)                                                                                                                                                                                                        |
@@ -91,10 +93,11 @@ After **each** edit, before building anything on top of it, proposing a commit, 
 
 1. Run `.\harness\Invoke-Harness.ps1`.
 2. `Sync-QbitProtonPort.ps1` changed: run it for real (**Run** above), and read the output and exit code.
-3. A behaviour, parameter, setting, message or file location changed: update the README in the same commit (usage,
-   settings, troubleshooting, inner workings, security), and this file or `docs/` when the layout, an external contract
-   or a security rule changed. Reread the sections the diff touches, fix any statement that became wrong, and document
-   any new behaviour that is missing: `Test-Consistency.ps1` covers only the mechanical part.
+3. A behaviour, parameter, setting, message or file location changed: update the user documentation in the same commit
+   (README for setup and usage, `docs/user/` for configuration, troubleshooting, inner workings and security), and this
+   file or `docs/` when the layout, an external contract or a security rule changed. Reread the sections the diff
+   touches, fix any statement that became wrong, and document any new behaviour that is missing:
+   `Test-Consistency.ps1` covers only the mechanical part.
 4. Every change, whatever its kind, outside Dependabot's pull requests, the release pull request and the publication
    pull request: add its entry under `[Unreleased]` in `CHANGELOG.md`, in the [category](docs/CONTRIBUTING.md#changelog)
    that fits.

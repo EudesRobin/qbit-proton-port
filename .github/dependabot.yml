@@ -1,4 +1,4 @@
-# Proposes updates of the pinned GitHub Actions (docs/CONTRIBUTING.md, GitHub Actions): the SHA and its version comment.
+# Proposes updates of the pinned GitHub Actions (docs/CONTRIBUTING.md#pinned-actions): the SHA and its version comment.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -12,7 +12,7 @@ updates:
       prefix: build
     groups:
       actions:
-        patterns: ['*']
+        patterns: [ '*' ]
   # The Python tools of the harness (harness/requirements.txt), with the same delay.
   - package-ecosystem: pip
     directory: /harness

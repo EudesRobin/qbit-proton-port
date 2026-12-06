@@ -16,7 +16,15 @@
 
     Literals that look private (addresses, user paths, fingerprints, keys) are built by concatenation,
     so that Test-Secrets.ps1 passes on this file.
+
+    The targets are prepared one after the other, then the checks run in parallel, one process per case with its own
+    environment, and the results are reported in the order of the cases.
+
+.PARAMETER Check
+    Runs only the cases of this check, such as Test-Consistency.ps1, while working on it. The pre-commit hook and CI
+    run every case.
 #>
+param([string] $Check)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
@@ -24,8 +32,10 @@ $Root = Split-Path $PSScriptRoot -Parent
 # The checks write UTF-8 (GitHubActions.ps1): read their output as such.
 try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch { Write-Verbose "Output encoding unchanged: $_" }
 
+# Listed once: every copy has the same files.
+$RepoFiles = @(git -C $Root ls-files --cached --others --exclude-standard)
 function Copy-Repository([string] $Destination) {
-    foreach ($rel in git -C $Root ls-files --cached --others --exclude-standard) {
+    foreach ($rel in $RepoFiles) {
         $source = Join-Path $Root $rel
         if (-not (Test-Path $source -PathType Leaf)) { continue }   # deleted in the working tree
         $target = Join-Path $Destination $rel
@@ -53,8 +63,8 @@ function Edit-Text([string] $Rel, [string] $Before, [string] $After) {
         Set-Content -Path $path -Value ($text.Substring(0, $i) + $After + $text.Substring($i + $Before.Length)) -NoNewline -Encoding utf8
     }.GetNewClosure()
 }
-# Adds a release to CHANGELOG.md, with its link reference, before the latest one: whatever [Unreleased] holds
-# stays in [Unreleased].
+# Adds a release to CHANGELOG.md, with its link reference, before the latest one: whatever [Unreleased] holds stays in
+# [Unreleased].
 function Add-Release([string] $Version, [string] $Date, [string] $Body) {
     {
         param($d)
@@ -79,9 +89,8 @@ function Message([string] $Text) { Add-Text 'MSG' $Text }
 function Remove-File([string] $Rel) { { param($d) Remove-Item (Join-Path $d $Rel) }.GetNewClosure() }
 # Several alterations, in order.
 function Steps([scriptblock[]] $Alterations) { { param($d) foreach ($a in $Alterations) { & $a $d } }.GetNewClosure() }
-# Makes the folder a git repository: a commit tagged base, then one commit per message, then one commit
-# authored by Dependabot per -Dependabot message, then a merge commit with a message breaking every rule
-# when -Merge is set.
+# Makes the folder a git repository: a commit tagged base, then one commit per message, then one commit authored by
+# Dependabot per -Dependabot message, then a merge commit with a message breaking every rule when -Merge is set.
 function Commits([string[]] $Messages, [string[]] $Dependabot = @(), [switch] $Merge) {
     {
         param($d)
@@ -107,8 +116,8 @@ function Case {
           [scriptblock] $Alter, [int] $Exit, [string] $Expect,
           [string[]] $Arguments = @('-Root', '{root}'), [hashtable] $Data = @{},
           [hashtable] $Env = @{}, [string] $Absent, [scriptblock] $Requires)
-    # Absent: a text the output must not contain. Requires: true when the tool the check needs is installed;
-    # the case is skipped without it, the check itself then reporting exit 2 through Invoke-Harness.
+    # Absent: a text the output must not contain. Requires: true when the tool the check needs is installed; the case is
+    # skipped without it, the check itself then reporting exit 2 through Invoke-Harness.
     [pscustomobject]@{ Name = $Name; Check = $Check; Target = $Target; Alter = $Alter; Exit = $Exit
                        Expect = $Expect; Arguments = $Arguments; Data = $Data; Env = $Env; Absent = $Absent
                        Requires = $Requires }
@@ -130,6 +139,7 @@ $Ip = '192.168.' + '1.20'
 $UserPath = 'C:\Us' + 'ers\alice\Downloads'
 $PemKey = '-----BEGIN RSA ' + 'PRIVATE KEY-----'
 $Fence = '```'
+$Sect = [string][char]0xA7
 
 $Cases = @(
     # --- Test-Consistency.ps1
@@ -142,7 +152,8 @@ $Cases = @(
     Case 'consistency: setting missing from template' $C copy (Add-Text $Script "`n`$x = Get-Setting -Settings @{} -Name 'MISSING_FROM_TEMPLATE'") 1 '[template]'
     Case 'consistency: undocumented error' $C copy (Add-Text $Script "`nthrow 'A brand new error nobody documented.'") 1 '[omission]'
     Case 'consistency: undocumented warning, named arguments' $C copy (Add-Text $Script "`nWrite-Log -Level WARN -Message 'A brand new warning nobody documented.'") 1 '[omission]'
-    Case 'consistency: stale troubleshooting entry' $C copy (Edit-Text 'README.md' '`Proton VPN log reports an invalid port`' '`Proton VPN log reports a bogus port`') 1 '[stale]'
+    Case 'consistency: stale troubleshooting entry' $C copy (Edit-Text 'docs/user/TROUBLESHOOTING.md' '`Proton VPN log reports an invalid port`' '`Proton VPN log reports a bogus port`') 1 '[stale]'
+    Case 'consistency: troubleshooting file missing' $C copy (Remove-File 'docs/user/TROUBLESHOOTING.md') 1 '[troubleshooting]'
     Case 'consistency: dead inline link' $C copy (Add-Text 'README.md' "`n[x](./absent.md)") 1 '[links]'
     Case 'consistency: dead reference link' $C copy (Add-Text 'README.md' "`n[r]: ./absent.md") 1 '[links]'
     Case 'consistency: dead link from a subfolder' $C copy (Add-Text 'docs/HARNESS.md' "`n[x](./AGENTS.md)") 1 '[links] docs/HARNESS.md'
@@ -150,6 +161,22 @@ $Cases = @(
     Case 'consistency: dead anchor, other file' $C copy (Add-Text 'README.md' "`n[x](AGENTS.md#nowhere)") 1 '[anchors]'
     Case 'consistency: table without rows' $C copy (Add-Text 'AGENTS.md' "`n| A | B |`n|---|---|`nText") 1 '[tables]'
     Case 'consistency: text after a closing fence' $C copy (Add-Text 'README.md' "`n$($Fence)text`nx`n$Fence See the rest.") 1 '[fences]'
+    Case 'consistency: section sign in Markdown' $C copy (Add-Text 'README.md' "`nAs in $($Sect)2.") 1 '[section-sign] README.md'
+    Case 'consistency: section sign in a script' $C copy (Add-Text 'harness/Test-Lint.ps1' "`n# As in $($Sect)2.") 1 '[section-sign] harness/Test-Lint.ps1'
+    Case 'consistency: line over 120 characters' $C copy (Add-Text 'docs/HARNESS.md' "`n$('word ' * 30)") 1 '[width] docs/HARNESS.md'
+    Case 'consistency: marker mentioned in the text' $C copy (Add-Text 'README.md' "`nThe ``<!-- @formatter:off -->`` marker.`n$('word ' * 30)") 1 '[width] README.md'
+    Case 'consistency: comment over 120 characters' $C copy (Add-Text '.github/dependabot.yml' "`n# $('word ' * 30)") 1 '[width] .github/dependabot.yml'
+    Case 'consistency: line starting with punctuation' $C copy (Add-Text 'README.md' "`nText`n: more") 1 "starts with ':'"
+    Case 'consistency: exempt long lines, section sign in code' $C copy (Add-Text 'README.md' "`n<!-- @formatter:off -->`n$('x' * 130)`n<!-- @formatter:on -->`n`n| A |`n|---|`n| $('y' * 130) |`n`n``$Sect``") 0 'PASSED'
+    Case 'consistency: long document without contents' $C copy (Edit-Text 'docs/CONTRIBUTING.md' '## Contents' '## Summary') 1 'no ## Contents section'
+    Case 'consistency: contents missing a section' $C copy (Add-Text 'docs/CONTRIBUTING.md' "`n## New section`n") 1 "doesn't link to #new-section"
+    Case 'consistency: section named instead of its anchor' $C copy (Add-Text 'harness/Test-Lint.ps1' "`n# (see docs/CONTRIBUTING.md, Tools)") 1 "[refs] harness/Test-Lint.ps1: '(see docs/CONTRIBUTING.md, Tools)'"
+    Case 'consistency: dead anchor in a hook' $C copy (Add-Text '.githooks/pre-commit' "`n# docs/HARNESS.md#nowhere") 1 'anchor matches no heading of HARNESS.md'
+    Case 'consistency: dead file in a workflow' $C copy (Add-Text '.github/dependabot.yml' "`n# docs/ABSENT.md#setup") 1 'no file docs/ABSENT.md'
+    Case 'consistency: heading as a clause' $C copy (Add-Text 'docs/HARNESS.md' "`n## Where to look`n") 1 "[wording] docs/HARNESS.md"
+    Case 'consistency: column header as a clause' $C copy (Add-Text 'README.md' "`n| Option | What it does |`n|---|---|`n| a | b |") 1 "'What it does' starts with 'What'"
+    Case 'consistency: clauses allowed in the changelog' $C copy (Edit-Text 'CHANGELOG.md' '## [Unreleased]' "## [Unreleased]`n`n- How it works, where to look.") 0 'PASSED'
+    Case 'consistency: valid references in a script' $C copy (Add-Text 'harness/Test-Lint.ps1' "`n# docs/CONTRIBUTING.md#tools https://example.com/x/README.md#nowhere") 0 'PASSED'
     Case 'consistency: annotation in CI' $C copy (Add-Text 'docs/HARNESS.md' "`n[x](./absent.md)") 1 '::error file=docs/HARNESS.md,line=' -Env @{ GITHUB_ACTIONS = 'true' }
     Case 'consistency: no annotation outside CI' $C copy (Add-Text 'docs/HARNESS.md' "`n[x](./absent.md)") 1 '[links]' -Absent '::error'
     Case 'consistency: changelog missing' $C copy (Remove-File 'CHANGELOG.md') 1 '[changelog] CHANGELOG.md is missing'
@@ -221,35 +248,76 @@ $Cases = @(
     Case 'commit range: annotation in CI' $M empty (Commits 'corrige la lecture') 1 '::error title=commit ' $RangeArgs -Env @{ GITHUB_ACTIONS = 'true' }
 )
 
-$failed = 0
+if ($Check) {
+    $Check = [IO.Path]::ChangeExtension($Check, '.ps1')
+    $Cases = @($Cases | Where-Object Check -eq $Check)
+    if (-not $Cases) { Write-Host "No case for check '$Check'." -ForegroundColor Red; exit 1 }
+}
+
+# --- Preparation, one case after the other: alterations are script blocks bound to this session ---------------------
 $skipped = 0
 $CiVariables = 'GITHUB_ACTIONS', 'GITHUB_STEP_SUMMARY'
-$saved = @{}
-foreach ($name in @('QBIT_PROTON_PORT_HOME') + $CiVariables) { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
-foreach ($c in $Cases) {
-    if ($c.Requires -and -not (& $c.Requires)) {
-        Write-Host "skip  $($c.Name) : needs {$($c.Requires.ToString().Trim())}" -ForegroundColor Yellow
-        $skipped++
-        continue
-    }
-    $work = Join-Path ([IO.Path]::GetTempPath()) "qbit-harness-$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
-    $target = if ($c.Target -eq 'real') { $Root } else { Join-Path $work 'target' }
-    $dataDir = Join-Path $work 'data'
-    try {
+$runs = [Collections.Generic.List[object]]::new()
+$works = [Collections.Generic.List[string]]::new()
+try {
+    foreach ($c in $Cases) {
+        if ($c.Requires -and -not (& $c.Requires)) {
+            Write-Host "skip  $($c.Name) : needs {$($c.Requires.ToString().Trim())}" -ForegroundColor Yellow
+            $skipped++
+            continue
+        }
+        $work = Join-Path ([IO.Path]::GetTempPath()) "qbit-harness-$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
+        $target = if ($c.Target -eq 'real') { $Root } else { Join-Path $work 'target' }
+        $dataDir = Join-Path $work 'data'
+        $works.Add($work)
         New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
         foreach ($name in $c.Data.Keys) { Set-Content -Path (Join-Path $dataDir $name) -Value $c.Data[$name] -Encoding utf8 }
         if ($c.Target -ne 'real') { New-Item -ItemType Directory -Path $target | Out-Null }
         if ($c.Target -eq 'copy') { Copy-Repository $target }
         if ($c.Alter) { & $c.Alter $target | Out-Null }
-        $arguments = @($c.Arguments | ForEach-Object { $_.Replace('{root}', $target) })
-        $env:QBIT_PROTON_PORT_HOME = $dataDir
-        foreach ($name in $CiVariables) { [Environment]::SetEnvironmentVariable($name, $c.Env[$name]) }
-        $output = (& pwsh -NoProfile -File (Join-Path $PSScriptRoot $c.Check) @arguments 2>&1 | Out-String)
-        $exit = $LASTEXITCODE
-    } finally {
-        foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
-        if (Test-Path $work) { Remove-Item $work -Recurse -Force }
+        # The environment of the check's process: its own data folder, and only the CI variables the case sets.
+        $environment = @{ QBIT_PROTON_PORT_HOME = $dataDir }
+        foreach ($name in $CiVariables) { $environment[$name] = $c.Env[$name] }
+        $runs.Add([pscustomobject]@{
+            Index       = $runs.Count
+            Case        = $c
+            Work        = $work
+            Script      = Join-Path $PSScriptRoot $c.Check
+            Arguments   = @($c.Arguments | ForEach-Object { $_.Replace('{root}', $target) })
+            Environment = $environment
+        })
     }
+
+    # --- Checks in parallel: one process per case, its environment set on the process, never on this one ------------
+    $results = $runs | ForEach-Object -ThrottleLimit ([Environment]::ProcessorCount) -Parallel {
+        $info = [Diagnostics.ProcessStartInfo]::new('pwsh')
+        foreach ($a in @('-NoProfile', '-File', $_.Script) + $_.Arguments) { $info.ArgumentList.Add($a) }
+        $info.UseShellExecute = $false
+        $info.RedirectStandardOutput = $true
+        $info.RedirectStandardError = $true
+        $info.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
+        $info.StandardErrorEncoding = [Text.UTF8Encoding]::new($false)
+        foreach ($name in $_.Environment.Keys) {
+            if ($null -eq $_.Environment[$name]) { [void]$info.Environment.Remove($name) }
+            else { $info.Environment[$name] = $_.Environment[$name] }
+        }
+        $process = [Diagnostics.Process]::Start($info)
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        $process.WaitForExit()
+        [pscustomobject]@{ Index = $_.Index; Exit = $process.ExitCode; Output = $stdout.Result + $stderr.Result }
+    }
+} finally {
+    foreach ($work in $works) { if (Test-Path $work) { Remove-Item $work -Recurse -Force } }
+}
+
+# --- Results, in the order of the cases -----------------------------------------------------------------------------
+$failed = 0
+foreach ($run in $runs) {
+    $result = $results | Where-Object Index -eq $run.Index | Select-Object -First 1
+    $c = $run.Case
+    $output = if ($result) { $result.Output } else { '' }
+    $exit = if ($result) { $result.Exit } else { $null }
     if ($exit -eq $c.Exit -and $output.Contains($c.Expect) -and -not ($c.Absent -and $output.Contains($c.Absent))) {
         Write-Host "ok    $($c.Name)" -ForegroundColor Gray
     } else {

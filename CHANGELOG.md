@@ -9,6 +9,10 @@ section: an existing setup needs you to act.
 
 ## [Unreleased]
 
+### 🧹 Maintenance
+
+- CI tools updated: Pester 6.2.0 and zizmor 1.33.1.
+
 ## [1.1.1] - 2026-12-06
 
 ### 📝 Documentation

@@ -6,7 +6,7 @@
 .DESCRIPTION
     The tests cover the functions of Sync-QbitProtonPort.ps1 that don't need Proton VPN or qBittorrent:
     reading the Proton VPN log, editing qBittorrent.ini, reading and writing the .env file.
-    They need Pester 6: any 6.x version installed locally, 6.1.0 in CI. Without it, exit 2 with the command
+    They need Pester 6: any 6.x version installed locally, 6.2.0 in CI. Without it, exit 2 with the command
     that installs it. On GitHub Actions, each failed test is also an error annotation on its line.
 
 .PARAMETER Root
@@ -21,7 +21,7 @@ Set-StrictMode -Version Latest
 $pester = Get-Module -ListAvailable Pester | Where-Object { $_.Version.Major -eq 6 } |
     Sort-Object Version -Descending | Select-Object -First 1
 if (-not $pester) {
-    Write-Host 'Pester 6 not found: install it with "Install-Module Pester -RequiredVersion 6.1.0 -Force -SkipPublisherCheck" (see docs/CONTRIBUTING.md#tools).' -ForegroundColor Yellow
+    Write-Host 'Pester 6 not found: install it with "Install-Module Pester -RequiredVersion 6.2.0 -Force -SkipPublisherCheck" (see docs/CONTRIBUTING.md#tools).' -ForegroundColor Yellow
     exit 2
 }
 Import-Module $pester.Path

@@ -40,7 +40,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check -r harness/requirements.txt
           # PowerShell Gallery modules: pinned here, updated by hand (Dependabot doesn't follow them).
-          Install-PSResource Pester -Version 6.1.0 -Scope CurrentUser -TrustRepository
+          Install-PSResource Pester -Version 6.2.0 -Scope CurrentUser -TrustRepository
           Install-PSResource PSScriptAnalyzer -Version 1.25.0 -Scope CurrentUser -TrustRepository
       - name: Run the offline harness (consistency, secrets, workflows, lint, unit tests, commit messages, tests of the checks)
         env:

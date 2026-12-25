@@ -31,7 +31,7 @@ Some checks need tools that don't ship with Windows. Install them at the version
 
 ```powershell
 python -m pip install -r harness/requirements.txt                       # zizmor, audit of the workflows
-Install-Module Pester -RequiredVersion 6.1.0 -Force -SkipPublisherCheck  # Pester 6, unit tests
+Install-Module Pester -RequiredVersion 6.2.0 -Force -SkipPublisherCheck  # Pester 6, unit tests
 Install-PSResource PSScriptAnalyzer -Version 1.25.0 -Scope CurrentUser -TrustRepository  # static analysis
 ```
 
